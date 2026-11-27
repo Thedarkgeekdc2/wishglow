@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Page 2: Watermark Letter — Neon Keepsake Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <a class="brand" href="./index.html">
+        <div class="brand-dot"></div>
+        <div>
+          <h1>Neon Keepsake Studio</h1>
+          <span>Page 2 • Centered Photo Watermark & Heartfelt Letter</span>
+        </div>
+      </a>
+      <div class="top-actions">
+        <button id="ttsPreviewBtn" class="btn">🔊 Read Letter Aloud</button>
+      </div>
+    </header>
+
+    <!-- 3-Step Navigation -->
+    <nav class="stepper" aria-label="Card Pages">
+      <a class="step-link" href="./index.html"><span class="step-num">1</span> Cover & Stamps</a>
+      <a class="step-link active" href="./letter.html"><span class="step-num">2</span> Watermark Letter</a>
+      <a class="step-link" href="./closing.html"><span class="step-num">3</span> Closing, Voice & Export</a>
+    </nav>
+
+    <!-- Quick Template Switcher -->
+    <nav class="template-tabs" id="templateTabs" aria-label="Templates">
+      <button class="tab-btn" data-template="love">❤️ Couple Love</button>
+      <button class="tab-btn" data-template="birthday">🎂 Birthday</button>
+      <button class="tab-btn" data-template="anniversary">💍 Anniversary</button>
+      <button class="tab-btn" data-template="friends">⚡ Best Friends</button>
+      <button class="tab-btn" data-template="festive">🪔 Festive</button>
+      <button class="tab-btn" data-template="custom">🎨 Custom Studio</button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left: Live 9:16 Page 2 Preview Canvas -->
+      <section class="stage-wrap">
+        <div class="portrait-card canvas-only">
+          <canvas id="letterCanvas"></canvas>
+        </div>
+
+        <div class="nav-footer">
+          <a href="./index.html" class="btn">← Page 1</a>
+          <button id="downloadP2Btn" class="btn">⬇️ Page 2 PNG</button>
+          <a href="./closing.html" class="btn btn-primary">Page 3 →</a>
+        </div>
+      </section>
+
+      <!-- Right: Editable Letter Controls -->
+      <aside class="controls-panel">
+        <div class="panel-section">
+          <div class="section-title">
+            <span>1. Edit Your Letter</span>
+            <button id="resetLetterBtn" class="btn" style="padding:5px 10px;font-size:0.7rem;">↺ Template Default</button>
+          </div>
+          <div class="field-wrap">
+            <label for="salutationInput">Salutation (e.g., Dear Baby,)</label>
+            <input type="text" id="salutationInput" class="text-input" />
+          </div>
+          <div class="field-wrap">
+            <label for="bodyInput">Letter Message (Pre-written per template — edit freely)</label>
+            <textarea id="bodyInput" class="textarea-input"></textarea>
+          </div>
+          <div class="input-grid">
+            <div class="field-wrap">
+              <label for="closingInput">Closing Line (e.g., Yours lovingly,)</label>
+              <input type="text" id="closingInput" class="text-input" />
+            </div>
+            <div class="field-wrap">
+              <label for="signatureInput">Your Name / Signature (e.g., DKC)</label>
+              <input type="text" id="signatureInput" class="text-input" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-title"><span>2. Center Watermark & Letter Style</span></div>
+          <div class="slider-group">
+            <span>Photo Opacity</span>
+            <input type="range" id="wmOpacitySlider" min="0.06" max="0.38" step="0.01" value="0.17" />
+            <span id="wmOpacityVal">17%</span>
+          </div>
+          <div class="field-wrap">
+            <label for="fontSelect">Letter Handwriting / Typography</label>
+            <select id="fontSelect" class="select-input">
+              <option value="serif">Romantic Italic Serif (Playfair Display)</option>
+              <option value="script">Flowing Cursive Script (Great Vibes)</option>
+              <option value="clean">Clean Modern (Montserrat)</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button id="changePhotoP2Btn" class="btn">📷 Upload / Change Watermark Photo</button>
+            <input type="file" id="photoInputP2" accept="image/*" hidden />
+          </div>
+          <div id="photoNotice" class="status-toast"></div>
+        </div>
+
+        <div class="panel-section">
+          <a href="./closing.html" class="btn btn-primary btn-full">Continue to Page 3: Closing, Voice & Video Export →</a>
+          <div id="exportStatus" class="status-toast" style="text-align:center;"></div>
+          <div class="privacy-note">Page 1's photo & neon frame automatically appear as the centered low-opacity watermark.</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="./core.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const C = window.NeonCore;
+      const state = C.loadState();
+      let photoImg = null;
+      let photoReady = Promise.resolve();
+      let speaking = false;
+
+      const el = {
+        tabs: document.querySelectorAll('.tab-btn'),
+        letterCanvas: document.getElementById('letterCanvas'),
+        salutationInput: document.getElementById('salutationInput'),
+        bodyInput: document.getElementById('bodyInput'),
+        closingInput: document.getElementById('closingInput'),
+        signatureInput: document.getElementById('signatureInput'),
+        resetLetterBtn: document.getElementById('resetLetterBtn'),
+        wmOpacitySlider: document.getElementById('wmOpacitySlider'),
+        wmOpacityVal: document.getElementById('wmOpacityVal'),
+        fontSelect: document.getElementById('fontSelect'),
+        photoNotice: document.getElementById('photoNotice'),
+        changePhotoP2Btn: document.getElementById('changePhotoP2Btn'),
+        photoInputP2: document.getElementById('photoInputP2'),
+        ttsPreviewBtn: document.getElementById('ttsPreviewBtn'),
+        downloadP2Btn: document.getElementById('downloadP2Btn'),
+        exportStatus: document.getElementById('exportStatus')
+      };
+
+      function syncInputs() {
+        const cfg = C.getActiveConfig(state);
+        C.applyThemeCSS(cfg);
+        el.tabs.forEach(b => b.classList.toggle('active', b.dataset.template === state.templateId));
+
+        const ld = state.letters[state.templateId];
+        el.salutationInput.value = ld.salutation;
+        el.bodyInput.value = ld.body;
+        el.closingInput.value = ld.closing;
+        el.signatureInput.value = ld.signature;
+
+        el.wmOpacitySlider.value = String(state.letterWatermarkOpacity);
+        el.wmOpacityVal.textContent = `${Math.round(state.letterWatermarkOpacity * 100)}%`;
+        el.fontSelect.value = state.letterFont || 'serif';
+      }
+
+      el.tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.templateId = btn.dataset.template;
+          C.saveState(state);
+          syncInputs();
+        });
+      });
+
+      function bindField(node, key) {
+        node.addEventListener('input', () => {
+          state.letters[state.templateId][key] = node.value;
+          C.saveState(state);
+        });
+      }
+      bindField(el.salutationInput, 'salutation');
+      bindField(el.bodyInput, 'body');
+      bindField(el.closingInput, 'closing');
+      bindField(el.signatureInput, 'signature');
+
+      el.resetLetterBtn.addEventListener('click', () => {
+        state.letters[state.templateId] = { ...C.TEMPLATES[state.templateId].letter };
+        C.saveState(state);
+        syncInputs();
+      });
+
+      el.wmOpacitySlider.addEventListener('input', e => {
+        state.letterWatermarkOpacity = parseFloat(e.target.value);
+        el.wmOpacityVal.textContent = `${Math.round(state.letterWatermarkOpacity * 100)}%`;
+        C.saveState(state);
+      });
+
+      el.fontSelect.addEventListener('change', e => {
+        state.letterFont = e.target.value;
+        C.saveState(state);
+      });
+
+      el.ttsPreviewBtn.addEventListener('click', () => {
+        if (!('speechSynthesis' in window)) {
+          el.exportStatus.textContent = 'Speech preview not supported in this browser.';
+          return;
+        }
+        if (speaking) {
+          window.speechSynthesis.cancel();
+          speaking = false;
+          el.ttsPreviewBtn.textContent = '🔊 Read Letter Aloud';
+          return;
+        }
+        const ld = state.letters[state.templateId];
+        const fullText = `${ld.salutation} ${ld.body} ${ld.closing} ${ld.signature}`;
+        const u = new SpeechSynthesisUtterance(fullText);
+        u.rate = 0.94;
+        u.onend = () => { speaking = false; el.ttsPreviewBtn.textContent = '🔊 Read Letter Aloud'; };
+        u.onerror = () => { speaking = false; el.ttsPreviewBtn.textContent = '🔊 Read Letter Aloud'; };
+        speaking = true;
+        el.ttsPreviewBtn.textContent = '⏹ Stop Reading';
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      });
+
+      el.changePhotoP2Btn.addEventListener('click', () => el.photoInputP2.click());
+      el.photoInputP2.addEventListener('change', async e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        el.photoNotice.textContent = 'Loading & syncing photo...';
+        try {
+          const img = await C.blobToImage(f);
+          photoImg = img;
+          await C.savePhotoData('original', img, false);
+          await C.savePhotoData('current', img, false);
+          el.photoNotice.textContent = '✓ Photo updated & synced across all 3 pages';
+        } catch (err) {
+          el.photoNotice.textContent = 'Could not read image — try JPG or PNG';
+        }
+        e.target.value = '';
+      });
+
+      el.downloadP2Btn.addEventListener('click', async () => {
+        el.downloadP2Btn.disabled = true;
+        el.exportStatus.textContent = 'Exporting Page 2 PNG (1080×1920)...';
+        try {
+          await photoReady;
+          const fname = await C.downloadPagePNG(2, state, photoImg);
+          el.exportStatus.textContent = `Saved ${fname}`;
+        } finally {
+          el.downloadP2Btn.disabled = false;
+        }
+      });
+
+      function renderLoop(now) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = el.letterCanvas.getBoundingClientRect();
+        if (rect.width && rect.height) {
+          const cw = Math.round(rect.width * dpr);
+          const ch = Math.round(rect.height * dpr);
+          if (el.letterCanvas.width !== cw || el.letterCanvas.height !== ch) {
+            el.letterCanvas.width = cw;
+            el.letterCanvas.height = ch;
+          }
+          const ctx = el.letterCanvas.getContext('2d');
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          C.renderPage2(ctx, cw, ch, state, photoImg, now / 1000, { watermark: false, revealRatio: 1 });
+        }
+        requestAnimationFrame(renderLoop);
+      }
+
+      photoReady = (async () => {
+        try {
+          const img = await C.loadPhotoImage('current');
+          if (img) {
+            photoImg = img;
+            el.photoNotice.textContent = '✓ Page 1 photo & neon frame active as center watermark';
+          } else {
+            el.photoNotice.textContent = location.protocol === 'file:'
+              ? 'Local file:// blocks cross-page sync — upload photo here or host on GitHub Pages.'
+              : 'Tip: Upload a photo on Page 1 (or tap above) to see it watermarked behind your letter!';
+          }
+        } catch (err) {
+          console.warn('Letter photo load error:', err);
+        }
+      })();
+
+      syncInputs();
+      requestAnimationFrame(renderLoop);
+    })();
+  </script>
+</body>
+</html>

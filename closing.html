@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Page 3: Closing, Voice & Export — Neon Keepsake Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <a class="brand" href="./index.html">
+        <div class="brand-dot"></div>
+        <div>
+          <h1>Neon Keepsake Studio</h1>
+          <span>Page 3 • Closing Card, Voice Studio, PNG, GIF & Video Export</span>
+        </div>
+      </a>
+      <div class="top-actions">
+        <button id="playStoryBtn" class="btn btn-primary">▶ Play 3-Page Story</button>
+      </div>
+    </header>
+
+    <!-- 3-Step Navigation -->
+    <nav class="stepper" aria-label="Card Pages">
+      <a class="step-link" href="./index.html"><span class="step-num">1</span> Cover & Stamps</a>
+      <a class="step-link" href="./letter.html"><span class="step-num">2</span> Watermark Letter</a>
+      <a class="step-link active" href="./closing.html"><span class="step-num">3</span> Closing, Voice & Export</a>
+    </nav>
+
+    <!-- Quick Template Switcher -->
+    <nav class="template-tabs" id="templateTabs" aria-label="Templates">
+      <button class="tab-btn" data-template="love">❤️ Couple Love</button>
+      <button class="tab-btn" data-template="birthday">🎂 Birthday</button>
+      <button class="tab-btn" data-template="anniversary">💍 Anniversary</button>
+      <button class="tab-btn" data-template="friends">⚡ Best Friends</button>
+      <button class="tab-btn" data-template="festive">🪔 Festive</button>
+      <button class="tab-btn" data-template="custom">🎨 Custom Studio</button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left: Live Page 3 Preview Canvas -->
+      <section class="stage-wrap">
+        <div class="portrait-card canvas-only">
+          <canvas id="closingCanvas"></canvas>
+        </div>
+
+        <div class="nav-footer">
+          <a href="./letter.html" class="btn">← Page 2 (Letter)</a>
+          <button id="playStoryBtn2" class="btn btn-primary">▶ Play Full Story</button>
+        </div>
+      </section>
+
+      <!-- Right: Closing Editor + Voice Studio + All Exports -->
+      <aside class="controls-panel">
+        <!-- 1. Closing Card Text -->
+        <div class="panel-section">
+          <div class="section-title">
+            <span>1. Closing Page Text</span>
+            <button id="resetClosingBtn" class="btn" style="padding:5px 10px;font-size:0.7rem;">↺ Template Default</button>
+          </div>
+          <div class="input-grid">
+            <div class="field-wrap">
+              <label for="closingBadgeInput">Top Badge</label>
+              <input type="text" id="closingBadgeInput" class="text-input" />
+            </div>
+            <div class="field-wrap">
+              <label for="closingNamesInput">Names (Synced with Page 1)</label>
+              <input type="text" id="closingNamesInput" class="text-input" />
+            </div>
+          </div>
+          <div class="field-wrap">
+            <label for="closingHeadingInput">Closing Wish / Thank You Heading</label>
+            <input type="text" id="closingHeadingInput" class="text-input" />
+          </div>
+          <div class="field-wrap">
+            <label for="closingMsgInput">Closing Message</label>
+            <input type="text" id="closingMsgInput" class="text-input" />
+          </div>
+          <div class="btn-row" style="align-items:center;">
+            <button id="changePhotoP3Btn" class="btn" style="padding:7px 11px;font-size:0.74rem;">📷 Upload / Change Photo</button>
+            <input type="file" id="photoInputP3" accept="image/*" hidden />
+            <span id="photoStatusP3" class="status-toast"></span>
+          </div>
+        </div>
+
+        <!-- 2. Voice & Built-in Music Studio (For Video & Story) -->
+        <div class="panel-section">
+          <div class="section-title">
+            <span>2. Voiceover & Music Studio</span>
+            <span id="voiceTimer" class="status-toast"></span>
+          </div>
+          <div class="toggle-row">
+            <label class="toggle-chip">
+              <input type="checkbox" id="musicToggle" checked />
+              <span>🎵 Built-in Music-Box Melody</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="ttsStoryToggle" checked />
+              <span>🗣️ Auto Voice (Live Story)</span>
+            </label>
+          </div>
+          <div class="btn-row">
+            <button id="recordVoiceBtn" class="btn btn-danger">🎙️ Record Your Own Voice</button>
+            <button id="uploadAudioBtn" class="btn">📁 Attach Audio Clip</button>
+            <input type="file" id="audioInput" accept="audio/*" hidden />
+          </div>
+          <div class="audio-pill" id="audioPill">
+            <span id="audioLabel">No custom voice attached (video will use soft music-box melody)</span>
+            <div class="btn-row" style="gap:6px;">
+              <button id="playVoiceBtn" class="btn" style="padding:5px 9px;font-size:0.7rem;" disabled>▶</button>
+              <button id="clearVoiceBtn" class="btn" style="padding:5px 9px;font-size:0.7rem;" disabled>✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. All Exports: PNGs + Animated GIF + Animated Video with Audio -->
+        <div class="panel-section">
+          <div class="section-title"><span>3. Download PNG, GIF & Video</span></div>
+          <div class="export-grid">
+            <button id="dlP1Btn" class="btn">🖼️ Page 1 PNG</button>
+            <button id="dlP2Btn" class="btn">✉️ Page 2 PNG</button>
+            <button id="dlP3Btn" class="btn">🏁 Page 3 PNG</button>
+            <button id="dlAllPngBtn" class="btn">📦 All 3 PNGs</button>
+          </div>
+          <button id="dlGifBtn" class="btn btn-full">🎞️ Download Animated 3-Page GIF (3D Page Turn)</button>
+          <button id="dlVideoBtn" class="btn btn-primary btn-full">🎬 Download Animated Video (Page Turn + Music + Voice)</button>
+          <div class="progress-bar-wrap" id="progressWrap">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+          <div id="exportStatus" class="status-toast" style="text-align:center;"></div>
+          <div class="privacy-note">Footer QR links to https://thedarkgeekdc2.github.io/ • Credit @thedarkgeekdc • 100% local processing.</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Fullscreen Cinematic 3-Page Story Player Modal -->
+  <div class="story-modal" id="storyModal" role="dialog" aria-modal="true">
+    <div class="story-canvas-frame">
+      <canvas id="storyCanvas"></canvas>
+    </div>
+    <div class="story-controls">
+      <button id="replayStoryBtn" class="btn btn-primary">↺ Replay Story</button>
+      <button id="closeStoryBtn" class="btn">✕ Close Player</button>
+    </div>
+    <div id="storyStatus" class="status-toast"></div>
+  </div>
+
+  <script src="./core.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const C = window.NeonCore;
+      const state = C.loadState();
+
+      let photoImg = null;
+      let photoReady = Promise.resolve();
+      let voiceBlob = null;
+      let voiceAudioUrl = null;
+      let previewAudio = null;
+
+      // Voice Recording state
+      let mediaRecorder = null;
+      let recChunks = [];
+      let recStream = null;
+      let recInterval = null;
+      let recSec = 0;
+
+      // Story player state
+      let storyRaf = null;
+      let storyAudioCtx = null;
+      let storyStopMelody = null;
+      let storyVoiceEl = null;
+
+      const el = {
+        tabs: document.querySelectorAll('.tab-btn'),
+        closingCanvas: document.getElementById('closingCanvas'),
+        closingBadgeInput: document.getElementById('closingBadgeInput'),
+        closingNamesInput: document.getElementById('closingNamesInput'),
+        closingHeadingInput: document.getElementById('closingHeadingInput'),
+        closingMsgInput: document.getElementById('closingMsgInput'),
+        resetClosingBtn: document.getElementById('resetClosingBtn'),
+        changePhotoP3Btn: document.getElementById('changePhotoP3Btn'),
+        photoInputP3: document.getElementById('photoInputP3'),
+        photoStatusP3: document.getElementById('photoStatusP3'),
+        musicToggle: document.getElementById('musicToggle'),
+        ttsStoryToggle: document.getElementById('ttsStoryToggle'),
+        recordVoiceBtn: document.getElementById('recordVoiceBtn'),
+        uploadAudioBtn: document.getElementById('uploadAudioBtn'),
+        audioInput: document.getElementById('audioInput'),
+        voiceTimer: document.getElementById('voiceTimer'),
+        audioLabel: document.getElementById('audioLabel'),
+        playVoiceBtn: document.getElementById('playVoiceBtn'),
+        clearVoiceBtn: document.getElementById('clearVoiceBtn'),
+        dlP1Btn: document.getElementById('dlP1Btn'),
+        dlP2Btn: document.getElementById('dlP2Btn'),
+        dlP3Btn: document.getElementById('dlP3Btn'),
+        dlAllPngBtn: document.getElementById('dlAllPngBtn'),
+        dlGifBtn: document.getElementById('dlGifBtn'),
+        dlVideoBtn: document.getElementById('dlVideoBtn'),
+        progressWrap: document.getElementById('progressWrap'),
+        progressFill: document.getElementById('progressFill'),
+        exportStatus: document.getElementById('exportStatus'),
+        playStoryBtn: document.getElementById('playStoryBtn'),
+        playStoryBtn2: document.getElementById('playStoryBtn2'),
+        storyModal: document.getElementById('storyModal'),
+        storyCanvas: document.getElementById('storyCanvas'),
+        replayStoryBtn: document.getElementById('replayStoryBtn'),
+        closeStoryBtn: document.getElementById('closeStoryBtn'),
+        storyStatus: document.getElementById('storyStatus')
+      };
+
+      function syncInputs() {
+        const cfg = C.getActiveConfig(state);
+        C.applyThemeCSS(cfg);
+        el.tabs.forEach(b => b.classList.toggle('active', b.dataset.template === state.templateId));
+
+        const cl = state.closings[state.templateId];
+        const txt = state.texts[state.templateId];
+        el.closingBadgeInput.value = cl.badge;
+        el.closingHeadingInput.value = cl.heading;
+        el.closingMsgInput.value = cl.message;
+        el.closingNamesInput.value = txt.subtitle;
+        el.musicToggle.checked = state.musicEnabled;
+        el.ttsStoryToggle.checked = state.ttsInStory;
+      }
+
+      el.tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.templateId = btn.dataset.template;
+          C.saveState(state);
+          syncInputs();
+        });
+      });
+
+      el.closingBadgeInput.addEventListener('input', () => { state.closings[state.templateId].badge = el.closingBadgeInput.value; C.saveState(state); });
+      el.closingHeadingInput.addEventListener('input', () => { state.closings[state.templateId].heading = el.closingHeadingInput.value; C.saveState(state); });
+      el.closingMsgInput.addEventListener('input', () => { state.closings[state.templateId].message = el.closingMsgInput.value; C.saveState(state); });
+      el.closingNamesInput.addEventListener('input', () => { state.texts[state.templateId].subtitle = el.closingNamesInput.value; C.saveState(state); });
+
+      el.resetClosingBtn.addEventListener('click', () => {
+        state.closings[state.templateId] = { ...C.TEMPLATES[state.templateId].closing };
+        C.saveState(state);
+        syncInputs();
+      });
+
+      el.musicToggle.addEventListener('change', e => { state.musicEnabled = e.target.checked; C.saveState(state); });
+      el.ttsStoryToggle.addEventListener('change', e => { state.ttsInStory = e.target.checked; C.saveState(state); });
+
+      // =====================================================================
+      // VOICEOVER STUDIO (RECORD MIC OR UPLOAD AUDIO CLIP)
+      // =====================================================================
+      function refreshAudioUI(labelText) {
+        const has = Boolean(voiceBlob);
+        el.playVoiceBtn.disabled = !has;
+        el.clearVoiceBtn.disabled = !has;
+        el.audioLabel.textContent = has
+          ? (labelText || `✓ Custom voice ready (${Math.max(1, Math.round(voiceBlob.size / 1024))} KB) — will mix into video!`)
+          : 'No custom voice attached (video will use soft music-box melody)';
+      }
+
+      async function setVoiceBlob(blob, label) {
+        voiceBlob = blob;
+        if (voiceAudioUrl) { URL.revokeObjectURL(voiceAudioUrl); voiceAudioUrl = null; }
+        if (blob) voiceAudioUrl = URL.createObjectURL(blob);
+        await C.saveMediaBlob('voiceBlob', blob);
+        refreshAudioUI(label);
+      }
+
+      el.recordVoiceBtn.addEventListener('click', async () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+          return;
+        }
+        try {
+          recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recChunks = [];
+          mediaRecorder = new MediaRecorder(recStream);
+          mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+          mediaRecorder.onstop = async () => {
+            clearInterval(recInterval);
+            el.recordVoiceBtn.classList.remove('recording');
+            el.recordVoiceBtn.textContent = '🎙️ Record Your Own Voice';
+            el.voiceTimer.textContent = '';
+            if (recStream) recStream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            await setVoiceBlob(blob, `✓ Recorded voice (${recSec}s) — ready for video mix!`);
+          };
+
+          recSec = 0;
+          el.recordVoiceBtn.classList.add('recording');
+          el.recordVoiceBtn.textContent = '⏹ Stop Recording';
+          el.voiceTimer.textContent = 'REC 00:00';
+          recInterval = setInterval(() => {
+            recSec++;
+            el.voiceTimer.textContent = `REC 00:${String(recSec).padStart(2, '0')}`;
+            if (recSec >= 25 && mediaRecorder.state === 'recording') mediaRecorder.stop();
+          }, 1000);
+          mediaRecorder.start();
+        } catch (err) {
+          console.warn(err);
+          el.exportStatus.textContent = 'Microphone access denied — you can still attach an audio file.';
+        }
+      });
+
+      el.uploadAudioBtn.addEventListener('click', () => el.audioInput.click());
+      el.audioInput.addEventListener('change', async e => {
+        if (e.target.files && e.target.files[0]) {
+          const f = e.target.files[0];
+          await setVoiceBlob(f, `✓ Attached: ${f.name}`);
+          e.target.value = '';
+        }
+      });
+
+      el.playVoiceBtn.addEventListener('click', () => {
+        if (!voiceAudioUrl) return;
+        if (previewAudio) { previewAudio.pause(); previewAudio = null; el.playVoiceBtn.textContent = '▶'; return; }
+        previewAudio = new Audio(voiceAudioUrl);
+        previewAudio.onended = () => { previewAudio = null; el.playVoiceBtn.textContent = '▶'; };
+        el.playVoiceBtn.textContent = '⏹';
+        previewAudio.play();
+      });
+
+      el.clearVoiceBtn.addEventListener('click', async () => {
+        if (previewAudio) { previewAudio.pause(); previewAudio = null; }
+        el.playVoiceBtn.textContent = '▶';
+        await setVoiceBlob(null);
+      });
+
+      // =====================================================================
+      // EXPORTS: PNGs, ANIMATED GIF & ANIMATED VIDEO WITH MIXED AUDIO
+      // =====================================================================
+      function setBusy(busy, msg) {
+        [el.dlP1Btn, el.dlP2Btn, el.dlP3Btn, el.dlAllPngBtn, el.dlGifBtn, el.dlVideoBtn].forEach(b => b.disabled = busy);
+        el.progressWrap.classList.toggle('active', busy);
+        if (!busy) el.progressFill.style.width = '0%';
+        if (msg !== undefined) el.exportStatus.textContent = msg;
+      }
+
+      el.changePhotoP3Btn.addEventListener('click', () => el.photoInputP3.click());
+      el.photoInputP3.addEventListener('change', async e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        el.photoStatusP3.textContent = 'Loading photo...';
+        try {
+          const img = await C.blobToImage(f);
+          photoImg = img;
+          await C.savePhotoData('original', img, false);
+          await C.savePhotoData('current', img, false);
+          el.photoStatusP3.textContent = '✓ Photo synced to Page 1, 2 & 3';
+        } catch (err) {
+          el.photoStatusP3.textContent = 'Could not read image';
+        }
+        e.target.value = '';
+      });
+
+      el.dlP1Btn.addEventListener('click', async () => {
+        await photoReady;
+        el.exportStatus.textContent = 'Saving Page 1 PNG...';
+        const f = await C.downloadPagePNG(1, state, photoImg);
+        el.exportStatus.textContent = `Saved ${f}`;
+      });
+      el.dlP2Btn.addEventListener('click', async () => {
+        await photoReady;
+        el.exportStatus.textContent = 'Saving Page 2 PNG...';
+        const f = await C.downloadPagePNG(2, state, photoImg);
+        el.exportStatus.textContent = `Saved ${f}`;
+      });
+      el.dlP3Btn.addEventListener('click', async () => {
+        await photoReady;
+        el.exportStatus.textContent = 'Saving Page 3 PNG...';
+        const f = await C.downloadPagePNG(3, state, photoImg);
+        el.exportStatus.textContent = `Saved ${f}`;
+      });
+      el.dlAllPngBtn.addEventListener('click', async () => {
+        await photoReady;
+        el.exportStatus.textContent = 'Downloading all 3 HD PNG cards...';
+        await C.downloadPagePNG(1, state, photoImg);
+        await new Promise(r => setTimeout(r, 350));
+        await C.downloadPagePNG(2, state, photoImg);
+        await new Promise(r => setTimeout(r, 350));
+        await C.downloadPagePNG(3, state, photoImg);
+        el.exportStatus.textContent = 'All 3 HD PNG cards downloaded!';
+      });
+
+      el.dlGifBtn.addEventListener('click', async () => {
+        await photoReady;
+        setBusy(true, 'Encoding 3-page animated GIF locally...');
+        try {
+          await C.exportStoryGif(state, photoImg, p => {
+            el.progressFill.style.width = `${Math.round(p * 100)}%`;
+            el.exportStatus.textContent = `Encoding animated GIF... ${Math.round(p * 100)}%`;
+          });
+          setBusy(false, '✓ Animated 3-Page GIF downloaded!');
+        } catch (err) {
+          console.error(err);
+          setBusy(false, 'GIF export failed — please retry.');
+        }
+      });
+
+      el.dlVideoBtn.addEventListener('click', async () => {
+        await photoReady;
+        stopLiveStory();
+        setBusy(true, 'Recording 3-page video with 3D page turns & mixed audio...');
+        el.storyModal.classList.add('open');
+        el.replayStoryBtn.style.display = 'none';
+        el.closeStoryBtn.disabled = true;
+        el.storyStatus.textContent = '🎬 Recording Live — Keep screen open until Page 3 finishes...';
+        try {
+          const res = await C.exportStoryVideo(state, photoImg, voiceBlob, (p, stage) => {
+            const pct = Math.round(p * 100);
+            el.progressFill.style.width = `${pct}%`;
+            el.exportStatus.textContent = `Recording video (${pct}%) — ${stage || ''}`;
+            el.storyStatus.textContent = `🎬 Recording ${pct}% • ${stage || ''}`;
+          }, el.storyCanvas);
+          setBusy(false, `✓ Animated 3-Page Video (.${res.ext}) downloaded with audio!`);
+        } catch (err) {
+          console.error(err);
+          setBusy(false, 'Video export failed on this browser — try Chrome/Edge/Android.');
+        } finally {
+          el.replayStoryBtn.style.display = '';
+          el.closeStoryBtn.disabled = false;
+          el.storyModal.classList.remove('open');
+        }
+      });
+
+      // =====================================================================
+      // FULLSCREEN CINEMATIC LIVE STORY PLAYER (3D PAGE TURN + VOICE / TTS)
+      // =====================================================================
+      function stopLiveStory() {
+        if (storyRaf) { cancelAnimationFrame(storyRaf); storyRaf = null; }
+        if (storyStopMelody) { storyStopMelody(); storyStopMelody = null; }
+        if (storyAudioCtx) { storyAudioCtx.close().catch(() => {}); storyAudioCtx = null; }
+        if (storyVoiceEl) { storyVoiceEl.pause(); storyVoiceEl = null; }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+
+      async function startLiveStory() {
+        await photoReady;
+        stopLiveStory();
+        el.storyModal.classList.add('open');
+
+        const W = 540, H = 960;
+        el.storyCanvas.width = W;
+        el.storyCanvas.height = H;
+        const ctx = el.storyCanvas.getContext('2d');
+
+        const c1 = document.createElement('canvas'); c1.width = W; c1.height = H;
+        const c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
+        const c3 = document.createElement('canvas'); c3.width = W; c3.height = H;
+        const ctx1 = c1.getContext('2d'), ctx2 = c2.getContext('2d'), ctx3 = c3.getContext('2d');
+
+        const tP1 = 3.0, tTurn12 = 0.95, tP2 = 6.5, tTurn23 = 0.95, tP3 = 5.2;
+        const p3Start = tP1 + tTurn12 + tP2 + tTurn23;
+        const total = p3Start + tP3;
+
+        // Play built-in Web Audio Music-Box Melody
+        if (state.musicEnabled) {
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            storyAudioCtx = new AC();
+            if (storyAudioCtx.state === 'suspended') await storyAudioCtx.resume();
+            const duck = (voiceBlob || state.ttsInStory) ? 0.36 : 1.0;
+            storyStopMelody = C.scheduleMelody(storyAudioCtx, storyAudioCtx.destination, state.templateId, total, duck);
+          } catch (_) {}
+        }
+
+        let voiceTriggered = false;
+        let snap12 = false;
+        let snap23 = false;
+        const startMs = performance.now();
+
+        function loop(now) {
+          const elapsed = (now - startMs) / 1000;
+          if (elapsed < tP1) {
+            el.storyStatus.textContent = 'Page 1 of 3 • Cover & Keepsake Stamps';
+            C.renderPage1(ctx, W, H, state, photoImg, elapsed, { watermark: false, excited: elapsed > 1.3 });
+          } else if (elapsed < tP1 + tTurn12) {
+            if (!snap12) {
+              snap12 = true;
+              C.renderPage1(ctx1, W, H, state, photoImg, elapsed, { watermark: false, excited: true });
+              C.renderPage2(ctx2, W, H, state, photoImg, elapsed, { watermark: false, revealRatio: 0.05 });
+            }
+            const u = (elapsed - tP1) / tTurn12;
+            C.renderPageTurn(ctx, W, H, c1, c2, u);
+          } else if (elapsed < tP1 + tTurn12 + tP2) {
+            el.storyStatus.textContent = 'Page 2 of 3 • Reading Your Letter...';
+            if (!voiceTriggered) {
+              voiceTriggered = true;
+              if (voiceAudioUrl) {
+                storyVoiceEl = new Audio(voiceAudioUrl);
+                storyVoiceEl.play().catch(() => {});
+              } else if (state.ttsInStory && 'speechSynthesis' in window) {
+                const ld = state.letters[state.templateId];
+                const utt = new SpeechSynthesisUtterance(`${ld.salutation} ${ld.body} ${ld.closing} ${ld.signature}`);
+                utt.rate = 0.94;
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(utt);
+              }
+            }
+            const p2El = elapsed - (tP1 + tTurn12);
+            const rev = Math.min(1, p2El / (tP2 - 1.3));
+            C.renderPage2(ctx, W, H, state, photoImg, elapsed, { watermark: false, revealRatio: rev });
+          } else if (elapsed < p3Start) {
+            if (!snap23) {
+              snap23 = true;
+              C.renderPage2(ctx2, W, H, state, photoImg, elapsed, { watermark: false, revealRatio: 1 });
+              C.renderPage3(ctx3, W, H, state, photoImg, elapsed, { watermark: false, animProgress: 0.14 });
+            }
+            const u = (elapsed - (tP1 + tTurn12 + tP2)) / tTurn23;
+            C.renderPageTurn(ctx, W, H, c2, c3, u);
+          } else {
+            el.storyStatus.textContent = 'Page 3 of 3 • Thank You & QR Footer';
+            const p3Anim = Math.min(1, 0.14 + ((elapsed - p3Start) / 2.6) * 0.86);
+            C.renderPage3(ctx, W, H, state, photoImg, elapsed, { watermark: false, animProgress: p3Anim });
+          }
+
+          if (elapsed < total) {
+            storyRaf = requestAnimationFrame(loop);
+          } else {
+            el.storyStatus.textContent = 'Story complete ✨ Tap Replay or download Video / GIF';
+          }
+        }
+        storyRaf = requestAnimationFrame(loop);
+      }
+
+      el.playStoryBtn.addEventListener('click', startLiveStory);
+      el.playStoryBtn2.addEventListener('click', startLiveStory);
+      el.replayStoryBtn.addEventListener('click', startLiveStory);
+      el.closeStoryBtn.addEventListener('click', () => {
+        stopLiveStory();
+        el.storyModal.classList.remove('open');
+      });
+
+      // Live Page 3 preview loop
+      function renderLoop(now) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = el.closingCanvas.getBoundingClientRect();
+        if (rect.width && rect.height) {
+          const cw = Math.round(rect.width * dpr);
+          const ch = Math.round(rect.height * dpr);
+          if (el.closingCanvas.width !== cw || el.closingCanvas.height !== ch) {
+            el.closingCanvas.width = cw;
+            el.closingCanvas.height = ch;
+          }
+          const ctx = el.closingCanvas.getContext('2d');
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          C.renderPage3(ctx, cw, ch, state, photoImg, now / 1000, { watermark: false });
+        }
+        requestAnimationFrame(renderLoop);
+      }
+
+      // Hydrate photo + saved voice reliably (IndexedDB + localStorage fallback)
+      photoReady = (async () => {
+        try {
+          const [img, vBlob] = await Promise.all([
+            C.loadPhotoImage('current'),
+            C.loadMediaBlob('voiceBlob')
+          ]);
+          if (img) {
+            photoImg = img;
+            el.photoStatusP3.textContent = '✓ Photo synced from Page 1';
+          } else {
+            el.photoStatusP3.textContent = location.protocol === 'file:'
+              ? 'Local file:// blocks sync — upload photo here or use GitHub Pages'
+              : 'No photo uploaded yet';
+          }
+          if (vBlob) {
+            voiceBlob = vBlob;
+            voiceAudioUrl = URL.createObjectURL(vBlob);
+          }
+          refreshAudioUI();
+        } catch (err) {
+          console.warn('Closing hydrate warning:', err);
+        }
+      })();
+
+      syncInputs();
+      requestAnimationFrame(renderLoop);
+    })();
+  </script>
+</body>
+</html>

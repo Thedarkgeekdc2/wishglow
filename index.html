@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Page 1: Cover Card — Neon Keepsake Studio</title>
+  <meta name="description" content="Create 3-page interactive neon keepsake greeting cards with fingerprints, watermark letter, QR closing, GIF & Video export. 100% browser-side." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <a class="brand" href="./index.html">
+        <div class="brand-dot"></div>
+        <div>
+          <h1>Neon Keepsake Studio</h1>
+          <span>3-Page Interactive Keepsake • 100% Browser-Side • Zero Uploads</span>
+        </div>
+      </a>
+      <div class="top-actions">
+        <button id="copyLinkBtn" class="btn" title="Copy direct template URL">🔗 Copy Template Link</button>
+      </div>
+    </header>
+
+    <!-- 3-Step Navigation -->
+    <nav class="stepper" aria-label="Card Pages">
+      <a class="step-link active" href="./index.html"><span class="step-num">1</span> Cover & Stamps</a>
+      <a class="step-link" href="./letter.html"><span class="step-num">2</span> Watermark Letter</a>
+      <a class="step-link" href="./closing.html"><span class="step-num">3</span> Closing, Voice & Export</a>
+    </nav>
+
+    <!-- Template Selector -->
+    <nav class="template-tabs" id="templateTabs" aria-label="Templates">
+      <button class="tab-btn active" data-template="love">❤️ Couple Love</button>
+      <button class="tab-btn" data-template="birthday">🎂 Birthday</button>
+      <button class="tab-btn" data-template="anniversary">💍 Anniversary</button>
+      <button class="tab-btn" data-template="friends">⚡ Best Friends</button>
+      <button class="tab-btn" data-template="festive">🪔 Festive</button>
+      <button class="tab-btn" data-template="custom">🎨 Custom Studio</button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left: Interactive Page 1 Stage -->
+      <section class="stage-wrap">
+        <div class="portrait-card" id="portraitCard">
+          <div class="card-ambient"></div>
+          <canvas id="sparkleCanvas"></canvas>
+
+          <div class="photo-section">
+            <div class="photo-stage" id="photoStage">
+              <canvas id="photoCanvas"></canvas>
+              <canvas id="frameCanvas"></canvas>
+              <div id="milestoneBadge" class="milestone-badge hidden" contenteditable="true" spellcheck="false">5TH YEAR</div>
+              <div class="upload-hint" id="uploadHint">
+                <div class="upload-pill">📷 Tap to Add Photo</div>
+                <div class="upload-sub">Synced automatically to Page 2 watermark</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="middle-section">
+            <h2 id="cardTitle" class="card-title editable-field" contenteditable="true" spellcheck="false">I Love You</h2>
+            <div id="cardSubtitle" class="card-subtitle editable-field" contenteditable="true" spellcheck="false">Partner 1 ♥ Partner 2</div>
+            <div id="cardDate" class="card-date editable-field" contenteditable="true" spellcheck="false">27 NOV 2026</div>
+            <div class="wave-wrap">
+              <canvas id="waveCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="bottom-section" id="bottomSection">
+            <div class="stamp-equation" id="stampEquation">
+              <div class="stamp-box" id="box1">
+                <canvas id="fpCanvas1"></canvas>
+                <span class="stamp-label" id="labelBox1">You</span>
+                <div class="stamp-progress" id="prog1"></div>
+              </div>
+              <div class="eq-symbol">+</div>
+              <div class="stamp-box" id="box2">
+                <canvas id="fpCanvas2"></canvas>
+                <span class="stamp-label" id="labelBox2">Me</span>
+                <div class="stamp-progress" id="prog2"></div>
+              </div>
+              <div class="eq-symbol">=</div>
+              <div class="stamp-box big-box" id="box3">
+                <canvas id="fpCanvas3"></canvas>
+                <span class="stamp-label" id="labelBox3">Our Heart</span>
+                <div class="stamp-progress" id="prog3"></div>
+              </div>
+            </div>
+
+            <div class="single-action-box" id="singleActionBox">
+              <div class="action-pad" id="actionPad">
+                <div class="action-pad-fill" id="actionPadFill"></div>
+                <div class="action-pad-title" id="actionPadTitle">🎂 Press & Hold to Blow Candles</div>
+                <div class="action-pad-sub" id="actionPadSub">Make a wish & hold for 1.5s</div>
+              </div>
+            </div>
+
+            <div class="interaction-hint" id="interactionHint">Press & hold each box • Box 3 supports 2 fingers together or one-by-one</div>
+          </div>
+        </div>
+
+        <div class="nav-footer">
+          <button id="downloadP1Btn" class="btn">⬇️ Page 1 PNG</button>
+          <a href="./letter.html" class="btn btn-primary">Next: Write Letter →</a>
+        </div>
+
+        <input type="file" id="photoInput" accept="image/*" hidden />
+      </section>
+
+      <!-- Right: Page 1 Studio Controls -->
+      <aside class="controls-panel">
+        <div class="panel-section">
+          <div class="section-title">
+            <span>1. Photo & Frame</span>
+            <span id="bgStatus" class="status-toast"></span>
+          </div>
+          <div class="btn-row">
+            <button id="uploadBtn" class="btn btn-primary">📷 Choose Photo</button>
+            <button id="aiBgBtn" class="btn" disabled>✨ AI Clean BG</button>
+            <button id="resetPhotoBtn" class="btn" disabled>↺ Reset Photo</button>
+          </div>
+          <div class="btn-row" id="touchupRow" style="display:none;">
+            <button id="toolMoveBtn" class="btn btn-primary" style="padding:6px 10px;font-size:0.72rem;">✋ Move</button>
+            <button id="toolEraseBtn" class="btn" style="padding:6px 10px;font-size:0.72rem;">🧹 Erase BG</button>
+            <button id="toolRestoreBtn" class="btn" style="padding:6px 10px;font-size:0.72rem;">🖌️ Restore</button>
+          </div>
+          <div class="slider-group" id="brushSizeRow" style="display:none;">
+            <span>Brush Size</span>
+            <input type="range" id="brushSlider" min="10" max="64" step="1" value="28" />
+            <span id="brushVal">28px</span>
+          </div>
+          <div class="slider-group">
+            <span>Zoom</span>
+            <input type="range" id="zoomSlider" min="0.4" max="3" step="0.02" value="1" />
+            <span id="zoomVal">1.0x</span>
+          </div>
+          <div class="slider-group">
+            <span>Soft Blend</span>
+            <input type="range" id="featherSlider" min="0" max="36" step="1" value="12" />
+            <span id="featherVal">12px</span>
+          </div>
+          <div class="toggle-row">
+            <label class="toggle-chip">
+              <input type="checkbox" id="innerRimToggle" checked />
+              <span>Neon Inner Rim</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-title"><span>2. Heading, Names & Date</span></div>
+          <div class="input-grid">
+            <div class="field-wrap">
+              <label for="titleInput">Main Heading</label>
+              <input type="text" id="titleInput" class="text-input" />
+            </div>
+            <div class="field-wrap">
+              <label for="subtitleInput">Names (Also shown on Page 3)</label>
+              <input type="text" id="subtitleInput" class="text-input" />
+            </div>
+            <div class="field-wrap">
+              <label for="dateInput">Special Date</label>
+              <input type="text" id="dateInput" class="text-input" />
+            </div>
+            <div class="field-wrap" id="milestoneInputWrap" style="display:none;">
+              <label for="milestoneInput">Milestone Badge</label>
+              <input type="text" id="milestoneInput" class="text-input" />
+            </div>
+          </div>
+          <div class="toggle-row">
+            <label class="toggle-chip">
+              <input type="checkbox" id="showDateToggle" checked />
+              <span>Show Date</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="showBottomToggle" checked />
+              <span>Show Interactive Box</span>
+            </label>
+          </div>
+          <div class="btn-row" id="specialModeRow" style="display:none;">
+            <button class="btn" id="modeStampBtn">🖐️ Fingerprint Seal</button>
+            <button class="btn" id="modeActionBtn">✨ Special Ritual Pad</button>
+          </div>
+        </div>
+
+        <!-- Custom Theme Controls -->
+        <div class="panel-section custom-only" id="customPanel">
+          <div class="section-title"><span>🎨 Custom Theme Builder</span></div>
+          <div class="swatch-row" id="swatchRow">
+            <button class="swatch active" data-c1="#ff1e42" data-c2="#ff758f" style="background:#ff1e42" title="Crimson Red"></button>
+            <button class="swatch" data-c1="#f5c542" data-c2="#ff9f43" style="background:#f5c542" title="Royal Gold"></button>
+            <button class="swatch" data-c1="#ff2e93" data-c2="#ff85c0" style="background:#ff2e93" title="Neon Pink"></button>
+            <button class="swatch" data-c1="#00e5ff" data-c2="#b44cff" style="background:#00e5ff" title="Electric Cyan"></button>
+            <button class="swatch" data-c1="#10b981" data-c2="#6ee7b7" style="background:#10b981" title="Emerald Neon"></button>
+            <button class="swatch" data-c1="#a855f7" data-c2="#ec4899" style="background:#a855f7" title="Violet Glow"></button>
+            <label class="color-picker-wrap">
+              <span>Pick:</span>
+              <input type="color" id="customColor1" value="#ff1e42" />
+              <input type="color" id="customColor2" value="#ff758f" />
+            </label>
+          </div>
+          <div class="input-grid">
+            <div class="field-wrap">
+              <label for="customFrameSelect">Frame Shape</label>
+              <select id="customFrameSelect" class="select-input">
+                <option value="heart">Neon Heart</option>
+                <option value="circle">Neon Circle</option>
+                <option value="rounded">Rounded Square</option>
+                <option value="arch">Royal Arch</option>
+                <option value="hexagon">Hexagon Shield</option>
+                <option value="cake">Birthday Cake</option>
+              </select>
+            </div>
+            <div class="field-wrap">
+              <label for="customWaveSelect">Middle Wave</label>
+              <select id="customWaveSelect" class="select-input">
+                <option value="ecg">ECG Heartbeat</option>
+                <option value="infinity">Infinity Pulse</option>
+                <option value="sparkle">Celebration Sparkle</option>
+                <option value="vibe">Vibe Equalizer</option>
+                <option value="diya">Festive Light</option>
+                <option value="clean">Clean Neon Line</option>
+              </select>
+            </div>
+          </div>
+          <div class="input-grid">
+            <div class="field-wrap">
+              <label for="customLabel1">Box 1 Label</label>
+              <input type="text" id="customLabel1" class="text-input" />
+            </div>
+            <div class="field-wrap">
+              <label for="customLabel2">Box 2 Label</label>
+              <input type="text" id="customLabel2" class="text-input" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-title">
+            <span>3. Stamps & Quick Actions</span>
+            <button id="resetStampsBtn" class="btn" style="padding:5px 10px;font-size:0.7rem;">↺ Clear Stamps</button>
+          </div>
+          <a href="./letter.html" class="btn btn-primary btn-full">Continue to Page 2: Watermark Letter →</a>
+          <div id="exportStatus" class="status-toast" style="text-align:center;"></div>
+          <div class="privacy-note">Your photo & edits auto-save locally in your browser across all 3 pages.</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="./core.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const C = window.NeonCore;
+      const state = C.loadState();
+
+      let photoImg = null;
+      let photoReady = Promise.resolve();
+      let originalImg = null;
+      let celebrated = false;
+      let excitedUntil = 0;
+      const particles = [];
+      const HOLD_DURATION = 1350;
+      const activeHolds = { b1: false, b2: false, b3L: false, b3R: false, ritual: false };
+      let ritualProgress = state.ritualDone ? 1 : 0;
+
+      const el = {
+        tabs: document.querySelectorAll('.tab-btn'),
+        copyLinkBtn: document.getElementById('copyLinkBtn'),
+        portraitCard: document.getElementById('portraitCard'),
+        photoStage: document.getElementById('photoStage'),
+        photoCanvas: document.getElementById('photoCanvas'),
+        frameCanvas: document.getElementById('frameCanvas'),
+        waveCanvas: document.getElementById('waveCanvas'),
+        sparkleCanvas: document.getElementById('sparkleCanvas'),
+        uploadHint: document.getElementById('uploadHint'),
+        photoInput: document.getElementById('photoInput'),
+        milestoneBadge: document.getElementById('milestoneBadge'),
+        cardTitle: document.getElementById('cardTitle'),
+        cardSubtitle: document.getElementById('cardSubtitle'),
+        cardDate: document.getElementById('cardDate'),
+        bottomSection: document.getElementById('bottomSection'),
+        stampEquation: document.getElementById('stampEquation'),
+        singleActionBox: document.getElementById('singleActionBox'),
+        actionPad: document.getElementById('actionPad'),
+        actionPadFill: document.getElementById('actionPadFill'),
+        actionPadTitle: document.getElementById('actionPadTitle'),
+        actionPadSub: document.getElementById('actionPadSub'),
+        interactionHint: document.getElementById('interactionHint'),
+        box1: document.getElementById('box1'),
+        box2: document.getElementById('box2'),
+        box3: document.getElementById('box3'),
+        fpCanvas1: document.getElementById('fpCanvas1'),
+        fpCanvas2: document.getElementById('fpCanvas2'),
+        fpCanvas3: document.getElementById('fpCanvas3'),
+        labelBox1: document.getElementById('labelBox1'),
+        labelBox2: document.getElementById('labelBox2'),
+        labelBox3: document.getElementById('labelBox3'),
+        prog1: document.getElementById('prog1'),
+        prog2: document.getElementById('prog2'),
+        prog3: document.getElementById('prog3'),
+        uploadBtn: document.getElementById('uploadBtn'),
+        aiBgBtn: document.getElementById('aiBgBtn'),
+        resetPhotoBtn: document.getElementById('resetPhotoBtn'),
+        bgStatus: document.getElementById('bgStatus'),
+        touchupRow: document.getElementById('touchupRow'),
+        toolMoveBtn: document.getElementById('toolMoveBtn'),
+        toolEraseBtn: document.getElementById('toolEraseBtn'),
+        toolRestoreBtn: document.getElementById('toolRestoreBtn'),
+        brushSizeRow: document.getElementById('brushSizeRow'),
+        brushSlider: document.getElementById('brushSlider'),
+        brushVal: document.getElementById('brushVal'),
+        zoomSlider: document.getElementById('zoomSlider'),
+        zoomVal: document.getElementById('zoomVal'),
+        featherSlider: document.getElementById('featherSlider'),
+        featherVal: document.getElementById('featherVal'),
+        innerRimToggle: document.getElementById('innerRimToggle'),
+        titleInput: document.getElementById('titleInput'),
+        subtitleInput: document.getElementById('subtitleInput'),
+        dateInput: document.getElementById('dateInput'),
+        milestoneInputWrap: document.getElementById('milestoneInputWrap'),
+        milestoneInput: document.getElementById('milestoneInput'),
+        showDateToggle: document.getElementById('showDateToggle'),
+        showBottomToggle: document.getElementById('showBottomToggle'),
+        specialModeRow: document.getElementById('specialModeRow'),
+        modeStampBtn: document.getElementById('modeStampBtn'),
+        modeActionBtn: document.getElementById('modeActionBtn'),
+        customPanel: document.getElementById('customPanel'),
+        swatchRow: document.getElementById('swatchRow'),
+        customColor1: document.getElementById('customColor1'),
+        customColor2: document.getElementById('customColor2'),
+        customFrameSelect: document.getElementById('customFrameSelect'),
+        customWaveSelect: document.getElementById('customWaveSelect'),
+        customLabel1: document.getElementById('customLabel1'),
+        customLabel2: document.getElementById('customLabel2'),
+        resetStampsBtn: document.getElementById('resetStampsBtn'),
+        downloadP1Btn: document.getElementById('downloadP1Btn'),
+        exportStatus: document.getElementById('exportStatus')
+      };
+
+      function vibrate(ms) {
+        if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} }
+      }
+
+      function drawSingleBoxCanvas(canvas, dpr, drawFn) {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const cw = Math.round(rect.width * dpr);
+        const ch = Math.round(rect.height * dpr);
+        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        drawFn(ctx, rect.width, rect.height);
+      }
+
+      function renderStampCanvases() {
+        const cfg = C.getActiveConfig(state);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        drawSingleBoxCanvas(el.fpCanvas1, dpr, (ctx, w, h) => {
+          C.drawFingerprintStamp(ctx, w * 0.5, h * 0.45, w * 0.30, h * 0.34, -0.06, cfg.fpColors[0], state.stamps.b1, 11, true);
+        });
+        drawSingleBoxCanvas(el.fpCanvas2, dpr, (ctx, w, h) => {
+          C.drawFingerprintStamp(ctx, w * 0.5, h * 0.45, w * 0.30, h * 0.34, 0.06, cfg.fpColors[1], state.stamps.b2, 23, true);
+        });
+        drawSingleBoxCanvas(el.fpCanvas3, dpr, (ctx, w, h) => {
+          const rx = w * 0.22, ry = h * 0.32, cy = h * 0.46, spread = w * 0.125;
+          C.drawFingerprintStamp(ctx, w * 0.5 - spread, cy, rx, ry, -0.52, cfg.fpColors[2], state.stamps.b3L, 11, true);
+          C.drawFingerprintStamp(ctx, w * 0.5 + spread, cy, rx, ry, 0.52, cfg.fpColors[3], state.stamps.b3R, 23, true);
+        });
+
+        el.prog1.style.width = `${Math.round(state.stamps.b1 * 100)}%`;
+        el.prog2.style.width = `${Math.round(state.stamps.b2 * 100)}%`;
+        el.prog3.style.width = `${Math.round(((state.stamps.b3L + state.stamps.b3R) / 2) * 100)}%`;
+        el.box1.classList.toggle('done', state.stamps.b1 >= 1);
+        el.box2.classList.toggle('done', state.stamps.b2 >= 1);
+        el.box3.classList.toggle('done', state.stamps.b3L >= 1 && state.stamps.b3R >= 1);
+      }
+
+      function bindHoldBox(boxEl, key) {
+        boxEl.addEventListener('contextmenu', e => e.preventDefault());
+        boxEl.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          if (state.stamps[key] >= 1) return;
+          activeHolds[key] = true;
+          boxEl.classList.add('holding');
+          vibrate(25);
+        });
+        const stop = () => { activeHolds[key] = false; boxEl.classList.remove('holding'); };
+        window.addEventListener('pointerup', stop);
+        window.addEventListener('pointercancel', stop);
+      }
+
+      bindHoldBox(el.box1, 'b1');
+      bindHoldBox(el.box2, 'b2');
+
+      el.box3.addEventListener('contextmenu', e => e.preventDefault());
+      function updateBox3Touches(touches) {
+        const rect = el.box3.getBoundingClientRect();
+        let leftTouch = false, rightTouch = false;
+        for (let i = 0; i < touches.length; i++) {
+          if ((touches[i].clientX - rect.left) / rect.width < 0.5) leftTouch = true;
+          else rightTouch = true;
+        }
+        if (touches.length === 1) {
+          if (leftTouch && state.stamps.b3L >= 1 && state.stamps.b3R < 1) rightTouch = true;
+          else if (rightTouch && state.stamps.b3R >= 1 && state.stamps.b3L < 1) leftTouch = true;
+        }
+        activeHolds.b3L = leftTouch && state.stamps.b3L < 1;
+        activeHolds.b3R = rightTouch && state.stamps.b3R < 1;
+        el.box3.classList.toggle('holding', activeHolds.b3L || activeHolds.b3R);
+      }
+
+      el.box3.addEventListener('touchstart', e => { e.preventDefault(); updateBox3Touches(e.targetTouches); vibrate(25); }, { passive: false });
+      el.box3.addEventListener('touchmove', e => { e.preventDefault(); updateBox3Touches(e.targetTouches); }, { passive: false });
+      el.box3.addEventListener('touchend', e => { e.preventDefault(); updateBox3Touches(e.targetTouches); }, { passive: false });
+      el.box3.addEventListener('touchcancel', () => { activeHolds.b3L = activeHolds.b3R = false; el.box3.classList.remove('holding'); });
+
+      el.box3.addEventListener('mousedown', e => {
+        e.preventDefault();
+        const rect = el.box3.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width;
+        if (relX < 0.5 && state.stamps.b3L < 1) activeHolds.b3L = true;
+        else if (state.stamps.b3R < 1) activeHolds.b3R = true;
+        else if (state.stamps.b3L < 1) activeHolds.b3L = true;
+        el.box3.classList.add('holding');
+      });
+
+      window.addEventListener('mouseup', () => {
+        activeHolds.b3L = activeHolds.b3R = activeHolds.ritual = false;
+        el.box3.classList.remove('holding');
+      });
+
+      el.actionPad.addEventListener('contextmenu', e => e.preventDefault());
+      el.actionPad.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (state.ritualDone) return;
+        activeHolds.ritual = true;
+        vibrate(25);
+      });
+      window.addEventListener('pointerup', () => { activeHolds.ritual = false; });
+      window.addEventListener('pointercancel', () => { activeHolds.ritual = false; });
+
+      function triggerCelebration() {
+        const cfg = C.getActiveConfig(state);
+        excitedUntil = performance.now() + 5000;
+        vibrate([40, 40, 90]);
+        const rect = el.portraitCard.getBoundingClientRect();
+        const cx = rect.width * 0.5, cy = rect.height * 0.62;
+        const colors = [cfg.accent, cfg.accent2, '#ffffff', '#ffd166'];
+        for (let i = 0; i < 65; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.4 + Math.random() * 4.5;
+          particles.push({
+            x: cx + (Math.random() - 0.5) * 80,
+            y: cy + (Math.random() - 0.5) * 60,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 2.2,
+            size: 2 + Math.random() * 4,
+            alpha: 1,
+            color: colors[i % colors.length],
+            heart: i % 5 === 0
+          });
+        }
+      }
+
+      function updateAndDrawParticles(dt) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = el.portraitCard.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const cw = Math.round(rect.width * dpr), ch = Math.round(rect.height * dpr);
+        if (el.sparkleCanvas.width !== cw || el.sparkleCanvas.height !== ch) {
+          el.sparkleCanvas.width = cw; el.sparkleCanvas.height = ch;
+        }
+        const ctx = el.sparkleCanvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * (dt / 16);
+          p.y += p.vy * (dt / 16);
+          p.vy += 0.06 * (dt / 16);
+          p.alpha -= 0.012 * (dt / 16);
+          if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 8;
+          if (p.heart) C.drawCenteredMiniHeart(ctx, p.x, p.y, p.size * 1.4, p.color, '#ffffff');
+          else { ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
+        }
+      }
+
+      let renderPhotoAndFrame = function(timeSec) {
+        const cfg = C.getActiveConfig(state);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = el.photoStage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const cw = Math.round(rect.width * dpr), ch = Math.round(rect.height * dpr);
+        if (el.photoCanvas.width !== cw || el.photoCanvas.height !== ch) {
+          el.photoCanvas.width = cw; el.photoCanvas.height = ch;
+          el.frameCanvas.width = cw; el.frameCanvas.height = ch;
+        }
+        const size = Math.min(rect.width, rect.height) * 0.94;
+        const cx = rect.width * 0.5, cy = rect.height * 0.52, scale = size / 270;
+
+        const pCtx = el.photoCanvas.getContext('2d');
+        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        pCtx.clearRect(0, 0, rect.width, rect.height);
+        C.drawPhotoInsideFrame(pCtx, cfg, state, photoImg, cx, cy, size, scale);
+
+        const fCtx = el.frameCanvas.getContext('2d');
+        fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fCtx.clearRect(0, 0, rect.width, rect.height);
+        C.drawNeonBorder(fCtx, cfg, state, cx, cy, size, scale, timeSec);
+      }
+
+      function renderWave(timeSec) {
+        const cfg = C.getActiveConfig(state);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = el.waveCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const cw = Math.round(rect.width * dpr), ch = Math.round(rect.height * dpr);
+        if (el.waveCanvas.width !== cw || el.waveCanvas.height !== ch) {
+          el.waveCanvas.width = cw; el.waveCanvas.height = ch;
+        }
+        const ctx = el.waveCanvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        C.drawMiddleWave(ctx, rect.width, rect.height, cfg, timeSec, performance.now() < excitedUntil);
+      }
+
+      let lastTs = performance.now();
+      function tick(now) {
+        const dt = Math.min(50, now - lastTs);
+        lastTs = now;
+        const timeSec = now / 1000;
+
+        let changed = false;
+        ['b1', 'b2', 'b3L', 'b3R'].forEach(k => {
+          if (activeHolds[k] && state.stamps[k] < 1) {
+            state.stamps[k] = Math.min(1, state.stamps[k] + dt / HOLD_DURATION);
+            changed = true;
+            if (state.stamps[k] >= 1) { vibrate(45); activeHolds[k] = false; }
+          }
+        });
+        if (changed) {
+          C.saveState(state);
+          renderStampCanvases();
+          if (!celebrated && state.stamps.b1 >= 1 && state.stamps.b2 >= 1 && state.stamps.b3L >= 1 && state.stamps.b3R >= 1) {
+            celebrated = true;
+            triggerCelebration();
+          }
+        }
+        if (activeHolds.ritual && !state.ritualDone) {
+          ritualProgress = Math.min(1, ritualProgress + dt / HOLD_DURATION);
+          el.actionPadFill.style.width = `${Math.round(ritualProgress * 100)}%`;
+          if (ritualProgress >= 1) {
+            state.ritualDone = true;
+            activeHolds.ritual = false;
+            C.saveState(state);
+            updateSpecialActionUI();
+            triggerCelebration();
+          }
+        }
+
+        renderPhotoAndFrame(timeSec);
+        renderWave(timeSec);
+        updateAndDrawParticles(dt);
+        requestAnimationFrame(tick);
+      }
+
+      // =====================================================================
+      // EDITABLE PHOTO CANVAS + 3-TIER AI/OFFLINE BG CLEAN + ERASER/RESTORE
+      // =====================================================================
+      let photoTool = 'move'; // 'move' | 'erase' | 'restore'
+      let brushCssRadius = 28;
+      let origCanvas = null;
+      let editCanvas = null;
+      let mpSegmenter = null;
+      let brushPreview = null; // { x, y } in photoStage CSS coords
+
+      function imageToBoundedCanvas(img, maxDim = 960) {
+        const iw = img.naturalWidth || img.width || 1;
+        const ih = img.naturalHeight || img.height || 1;
+        const scale = Math.min(1, maxDim / Math.max(iw, ih));
+        const w = Math.max(1, Math.round(iw * scale));
+        const h = Math.max(1, Math.round(ih * scale));
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        return c;
+      }
+
+      function initPhotoCanvases(curImg, rawImg) {
+        origCanvas = imageToBoundedCanvas(rawImg || curImg, 960);
+        editCanvas = document.createElement('canvas');
+        editCanvas.width = origCanvas.width;
+        editCanvas.height = origCanvas.height;
+        editCanvas.getContext('2d').drawImage(curImg, 0, 0, editCanvas.width, editCanvas.height);
+        photoImg = editCanvas;
+        originalImg = origCanvas;
+        el.uploadHint.classList.add('hidden');
+        el.aiBgBtn.disabled = false;
+        el.resetPhotoBtn.disabled = false;
+        el.touchupRow.style.display = 'flex';
+      }
+
+      async function persistEditedPhoto(preferPng = true) {
+        if (!editCanvas) return;
+        await C.savePhotoData('current', editCanvas, preferPng);
+      }
+
+      function setPhotoTool(tool) {
+        photoTool = tool;
+        el.toolMoveBtn.classList.toggle('btn-primary', tool === 'move');
+        el.toolEraseBtn.classList.toggle('btn-primary', tool === 'erase');
+        el.toolRestoreBtn.classList.toggle('btn-primary', tool === 'restore');
+        el.brushSizeRow.style.display = tool === 'move' ? 'none' : 'grid';
+        el.photoStage.style.cursor = tool === 'move' ? 'grab' : 'crosshair';
+        if (tool === 'move') brushPreview = null;
+      }
+
+      el.toolMoveBtn.addEventListener('click', () => setPhotoTool('move'));
+      el.toolEraseBtn.addEventListener('click', () => setPhotoTool('erase'));
+      el.toolRestoreBtn.addEventListener('click', () => setPhotoTool('restore'));
+      el.brushSlider.addEventListener('input', e => {
+        brushCssRadius = parseInt(e.target.value, 10);
+        el.brushVal.textContent = `${brushCssRadius}px`;
+      });
+
+      function applyBrushAtClient(clientX, clientY) {
+        if (!editCanvas || !origCanvas) return;
+        const rect = el.photoStage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const size = Math.min(rect.width, rect.height) * 0.94;
+        const cx = rect.width * 0.5;
+        const cy = rect.height * 0.52;
+        const fitScale = Math.max((size * 0.96) / editCanvas.width, (size * 0.96) / editCanvas.height);
+        const drawW = editCanvas.width * fitScale * state.photoZoom;
+        const drawH = editCanvas.height * fitScale * state.photoZoom;
+        const ox = state.photoX * (size / 260);
+        const oy = state.photoY * (size / 260);
+        const imgLeft = cx - drawW / 2 + ox;
+        const imgTop = cy - drawH / 2 + oy;
+
+        const localX = clientX - rect.left;
+        const localY = clientY - rect.top;
+        brushPreview = { x: localX, y: localY };
+
+        const imgX = ((localX - imgLeft) / drawW) * editCanvas.width;
+        const imgY = ((localY - imgTop) / drawH) * editCanvas.height;
+        const imgR = Math.max(4, (brushCssRadius / drawW) * editCanvas.width);
+
+        const eCtx = editCanvas.getContext('2d');
+        if (photoTool === 'erase') {
+          eCtx.save();
+          eCtx.globalCompositeOperation = 'destination-out';
+          const g = eCtx.createRadialGradient(imgX, imgY, imgR * 0.25, imgX, imgY, imgR);
+          g.addColorStop(0, 'rgba(0,0,0,1)');
+          g.addColorStop(0.7, 'rgba(0,0,0,0.85)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          eCtx.fillStyle = g;
+          eCtx.beginPath();
+          eCtx.arc(imgX, imgY, imgR, 0, Math.PI * 2);
+          eCtx.fill();
+          eCtx.restore();
+        } else if (photoTool === 'restore') {
+          const diam = Math.ceil(imgR * 2) + 4;
+          const sx = Math.floor(imgX - diam / 2);
+          const sy = Math.floor(imgY - diam / 2);
+          const patch = document.createElement('canvas');
+          patch.width = diam;
+          patch.height = diam;
+          const pCtx = patch.getContext('2d');
+          pCtx.drawImage(origCanvas, -sx, -sy);
+          pCtx.globalCompositeOperation = 'destination-in';
+          const g = pCtx.createRadialGradient(diam / 2, diam / 2, imgR * 0.25, diam / 2, diam / 2, imgR);
+          g.addColorStop(0, 'rgba(0,0,0,1)');
+          g.addColorStop(0.7, 'rgba(0,0,0,0.85)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          pCtx.fillStyle = g;
+          pCtx.fillRect(0, 0, diam, diam);
+          eCtx.save();
+          eCtx.globalCompositeOperation = 'source-over';
+          eCtx.drawImage(patch, sx, sy);
+          eCtx.restore();
+        }
+      }
+
+      // Draw optional brush cursor ring on top of frameCanvas when erasing/restoring
+      const origRenderPhotoAndFrame = renderPhotoAndFrame;
+      renderPhotoAndFrame = function(timeSec) {
+        origRenderPhotoAndFrame(timeSec);
+        if (photoTool !== 'move' && brushPreview) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const fCtx = el.frameCanvas.getContext('2d');
+          fCtx.save();
+          fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          fCtx.beginPath();
+          fCtx.arc(brushPreview.x, brushPreview.y, brushCssRadius, 0, Math.PI * 2);
+          fCtx.strokeStyle = photoTool === 'erase' ? '#ff4d6d' : '#4ade80';
+          fCtx.lineWidth = 2;
+          fCtx.setLineDash([4, 3]);
+          fCtx.stroke();
+          fCtx.restore();
+        }
+      };
+
+      async function handleNewPhoto(file) {
+        if (!file) return;
+        el.bgStatus.textContent = 'Loading photo...';
+        try {
+          const img = await C.blobToImage(file);
+          if (!img) throw new Error('Could not decode photo');
+          state.photoX = 0; state.photoY = 0; state.photoZoom = 1;
+          el.zoomSlider.value = '1'; el.zoomVal.textContent = '1.0x';
+          initPhotoCanvases(img, img);
+          setPhotoTool('move');
+          C.saveState(state);
+          el.bgStatus.textContent = 'Syncing photo to Page 1, 2 & 3...';
+          await C.savePhotoData('original', origCanvas, false);
+          await C.savePhotoData('current', editCanvas, false);
+          el.bgStatus.textContent = location.protocol === 'file:'
+            ? 'Loaded! (Host on GitHub Pages for cross-page sync)'
+            : '✓ Photo synced across Page 1, 2 & 3';
+        } catch (err) {
+          console.error('Photo load error:', err);
+          el.bgStatus.textContent = 'Could not read that image — try JPG or PNG';
+        }
+      }
+
+      el.uploadBtn.addEventListener('click', () => el.photoInput.click());
+      el.uploadHint.addEventListener('click', () => el.photoInput.click());
+      el.photoInput.addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) {
+          handleNewPhoto(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      // Drag/Pan OR Brush Erase/Restore inside photo frame
+      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, dirtyBrush = false;
+      el.photoStage.addEventListener('pointerdown', e => {
+        if (!photoImg || e.target === el.milestoneBadge) return;
+        dragging = true;
+        el.photoStage.setPointerCapture(e.pointerId);
+        if (photoTool === 'move') {
+          sx = e.clientX; sy = e.clientY; ox = state.photoX; oy = state.photoY;
+        } else {
+          dirtyBrush = true;
+          applyBrushAtClient(e.clientX, e.clientY);
+        }
+      });
+      el.photoStage.addEventListener('pointermove', e => {
+        if (photoTool !== 'move' && !dragging) {
+          const rect = el.photoStage.getBoundingClientRect();
+          brushPreview = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }
+        if (!dragging) return;
+        if (photoTool === 'move') {
+          state.photoX = ox + (e.clientX - sx);
+          state.photoY = oy + (e.clientY - sy);
+        } else {
+          dirtyBrush = true;
+          applyBrushAtClient(e.clientX, e.clientY);
+        }
+      });
+      const endDrag = async () => {
+        if (!dragging) return;
+        dragging = false;
+        if (photoTool === 'move') {
+          C.saveState(state);
+        } else if (dirtyBrush) {
+          dirtyBrush = false;
+          await persistEditedPhoto();
+          el.bgStatus.textContent = 'Touch-up saved locally ✓';
+        }
+      };
+      el.photoStage.addEventListener('pointerup', endDrag);
+      el.photoStage.addEventListener('pointercancel', endDrag);
+      el.photoStage.addEventListener('pointerleave', () => { if (!dragging) brushPreview = null; });
+
+      el.zoomSlider.addEventListener('input', e => {
+        state.photoZoom = parseFloat(e.target.value);
+        el.zoomVal.textContent = `${state.photoZoom.toFixed(1)}x`;
+        C.saveState(state);
+      });
+      el.featherSlider.addEventListener('input', e => {
+        state.feather = parseInt(e.target.value, 10);
+        el.featherVal.textContent = `${state.feather}px`;
+        C.saveState(state);
+      });
+      el.innerRimToggle.addEventListener('change', e => {
+        state.innerRim = e.target.checked;
+        C.saveState(state);
+      });
+
+      el.resetPhotoBtn.addEventListener('click', async () => {
+        state.photoX = 0; state.photoY = 0; state.photoZoom = 1;
+        el.zoomSlider.value = '1'; el.zoomVal.textContent = '1.0x';
+        if (origCanvas && editCanvas) {
+          editCanvas.getContext('2d').clearRect(0, 0, editCanvas.width, editCanvas.height);
+          editCanvas.getContext('2d').drawImage(origCanvas, 0, 0);
+          await C.savePhotoData('current', editCanvas, false);
+        }
+        setPhotoTool('move');
+        C.saveState(state);
+        el.bgStatus.textContent = 'Original photo restored';
+      });
+
+      // Helper: Separable box blur for smooth alpha feathering
+      function blurAlphaChannel(alphaArr, w, h, radius) {
+        const tmp = new Float32Array(w * h);
+        const out = new Float32Array(w * h);
+        const inv = 1 / (radius * 2 + 1);
+        for (let y = 0; y < h; y++) {
+          const row = y * w;
+          for (let x = 0; x < w; x++) {
+            let sum = 0;
+            for (let k = -radius; k <= radius; k++) {
+              const cx = Math.max(0, Math.min(w - 1, x + k));
+              sum += alphaArr[row + cx];
+            }
+            tmp[row + x] = sum * inv;
+          }
+        }
+        for (let x = 0; x < w; x++) {
+          for (let y = 0; y < h; y++) {
+            let sum = 0;
+            for (let k = -radius; k <= radius; k++) {
+              const cy = Math.max(0, Math.min(h - 1, y + k));
+              sum += tmp[cy * w + x];
+            }
+            out[y * w + x] = sum * inv;
+          }
+        }
+        return out;
+      }
+
+      // TIER 1: MediaPipe Selfie AI Segmenter (~250KB TFLite, works on GitHub Pages without COOP/COEP!)
+      async function runMediaPipeBgRemoval(srcCanvas) {
+        if (!mpSegmenter) {
+          let vision = null;
+          const cdnModules = [
+            'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm',
+            'https://esm.sh/@mediapipe/tasks-vision@0.10.14'
+          ];
+          for (const url of cdnModules) {
+            try {
+              vision = await import(url);
+              if (vision && vision.FilesetResolver && vision.ImageSegmenter) break;
+            } catch (_) {}
+          }
+          if (!vision || !vision.FilesetResolver) throw new Error('MediaPipe CDN unavailable');
+
+          const fileset = await vision.FilesetResolver.forVisionTasks(
+            'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+          );
+          mpSegmenter = await vision.ImageSegmenter.createFromOptions(fileset, {
+            baseOptions: {
+              modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+              delegate: 'CPU'
+            },
+            outputCategoryMask: false,
+            outputConfidenceMasks: true,
+            runningMode: 'IMAGE'
+          });
+        }
+
+        const result = mpSegmenter.segment(srcCanvas);
+        const masks = result.confidenceMasks;
+        if (!masks || !masks.length) {
+          if (result.close) result.close();
+          throw new Error('No confidence mask');
+        }
+
+        const chosenMask = masks.length >= 2 ? masks[1] : masks[0];
+        const mw = chosenMask.width;
+        const mh = chosenMask.height;
+        const mData = chosenMask.getAsFloat32Array();
+
+        // Auto-polarity verification: check outer top corners vs center box so we NEVER erase the couple!
+        let centerSum = 0, centerCnt = 0, cornerSum = 0, cornerCnt = 0;
+        for (let y = Math.floor(mh * 0.35); y < Math.floor(mh * 0.65); y++) {
+          for (let x = Math.floor(mw * 0.35); x < Math.floor(mw * 0.65); x++) {
+            centerSum += mData[y * mw + x];
+            centerCnt++;
+          }
+        }
+        const cw = Math.max(2, Math.floor(mw * 0.14));
+        const ch = Math.max(2, Math.floor(mh * 0.14));
+        for (let y = 0; y < ch; y++) {
+          for (let x = 0; x < cw; x++) {
+            cornerSum += mData[y * mw + x] + mData[y * mw + (mw - 1 - x)];
+            cornerCnt += 2;
+          }
+        }
+        const invert = (cornerSum / Math.max(1, cornerCnt)) > (centerSum / Math.max(1, centerCnt));
+
+        const w = srcCanvas.width;
+        const h = srcCanvas.height;
+        const alpha = new Float32Array(w * h);
+
+        // Bilinear sample from (mw, mh) to (w, h) with smoothstep edge refinement
+        for (let y = 0; y < h; y++) {
+          const fy = (y / h) * (mh - 1);
+          const y0 = Math.floor(fy), y1 = Math.min(mh - 1, y0 + 1), wy = fy - y0;
+          for (let x = 0; x < w; x++) {
+            const fx = (x / w) * (mw - 1);
+            const x0 = Math.floor(fx), x1 = Math.min(mw - 1, x0 + 1), wx = fx - x0;
+            const v00 = mData[y0 * mw + x0];
+            const v10 = mData[y0 * mw + x1];
+            const v01 = mData[y1 * mw + x0];
+            const v11 = mData[y1 * mw + x1];
+            let p = (v00 * (1 - wx) + v10 * wx) * (1 - wy) + (v01 * (1 - wx) + v11 * wx) * wy;
+            if (invert) p = 1 - p;
+            // Smoothstep contrast for crisp hair/shoulder edges without halo
+            const t = Math.max(0, Math.min(1, (p - 0.28) / 0.44));
+            alpha[y * w + x] = t * t * (3 - 2 * t);
+          }
+        }
+
+        if (result.close) result.close();
+
+        const softAlpha = blurAlphaChannel(alpha, w, h, 2);
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = w; outCanvas.height = h;
+        const oCtx = outCanvas.getContext('2d');
+        oCtx.drawImage(srcCanvas, 0, 0);
+        const imgData = oCtx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        for (let i = 0; i < w * h; i++) {
+          d[i * 4 + 3] = Math.round(d[i * 4 + 3] * softAlpha[i]);
+        }
+        oCtx.putImageData(imgData, 0, 0);
+        return outCanvas;
+      }
+
+      // TIER 2: 100% Offline Smart Local Portrait Cutout (Zero internet / Zero CDN!)
+      function runOfflineSmartBgRemoval(srcCanvas) {
+        const w = srcCanvas.width;
+        const h = srcCanvas.height;
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = w; outCanvas.height = h;
+        const oCtx = outCanvas.getContext('2d');
+        oCtx.drawImage(srcCanvas, 0, 0);
+        const imgData = oCtx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+
+        // 1. Sample diverse background color seeds along top, left & right outer borders
+        const seeds = [];
+        const addSeed = (x, y) => {
+          const idx = (y * w + x) * 4;
+          const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+          for (const s of seeds) {
+            if (Math.hypot(r - s[0], g - s[1], b - s[2]) < 24) return;
+          }
+          if (seeds.length < 18) seeds.push([r, g, b]);
+        };
+        const stepX = Math.max(1, Math.floor(w / 18));
+        const stepY = Math.max(1, Math.floor(h / 18));
+        for (let x = 0; x < w; x += stepX) addSeed(x, 2);
+        for (let y = 0; y < Math.floor(h * 0.72); y += stepY) {
+          addSeed(2, y);
+          addSeed(w - 3, y);
+        }
+
+        const minSeedDist = idx4 => {
+          const r = d[idx4], g = d[idx4 + 1], b = d[idx4 + 2];
+          let best = 999;
+          for (let i = 0; i < seeds.length; i++) {
+            const s = seeds[i];
+            const dist = Math.hypot(r - s[0], g - s[1], b - s[2]);
+            if (dist < best) best = dist;
+          }
+          return best;
+        };
+
+        // 2. Border-seeded BFS flood-fill (only removes background connected to outer edges!)
+        const bgMask = new Uint8Array(w * h); // 1 = background
+        const visited = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let qHead = 0, qTail = 0;
+
+        const enqueue = (x, y) => {
+          const p = y * w + x;
+          if (visited[p]) return;
+          visited[p] = 1;
+          bgMask[p] = 1;
+          queue[qTail++] = p;
+        };
+
+        for (let x = 0; x < w; x++) enqueue(x, 0);
+        for (let y = 0; y < Math.floor(h * 0.78); y++) {
+          enqueue(0, y);
+          enqueue(w - 1, y);
+        }
+
+        const dirs = [-1, 1, -w, w];
+        while (qHead < qTail) {
+          const p = queue[qHead++];
+          const px = p % w;
+          const py = (p - px) / w;
+          const p4 = p * 4;
+          const pr = d[p4], pg = d[p4 + 1], pb = d[p4 + 2];
+
+          for (let k = 0; k < 4; k++) {
+            const nx = k === 0 ? px - 1 : k === 1 ? px + 1 : px;
+            const ny = k === 2 ? py - 1 : k === 3 ? py + 1 : py;
+            if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+            const np = ny * w + nx;
+            if (visited[np]) continue;
+
+            // Protect core subject ellipse slightly more strongly than outer edges
+            const dx = (nx / w - 0.5) / 0.30;
+            const dy = (ny / h - 0.56) / 0.38;
+            const inCore = (dx * dx + dy * dy) < 1;
+            const n4 = np * 4;
+            const stepDiff = Math.hypot(d[n4] - pr, d[n4 + 1] - pg, d[n4 + 2] - pb);
+            const seedDist = minSeedDist(n4);
+
+            const thresh = inCore ? 34 : 56;
+            if (seedDist < thresh || (stepDiff < 16 && seedDist < thresh + 24)) {
+              visited[np] = 1;
+              bgMask[np] = 1;
+              queue[qTail++] = np;
+            }
+          }
+        }
+
+        const alpha = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) alpha[i] = bgMask[i] ? 0 : 1;
+        const soft = blurAlphaChannel(blurAlphaChannel(alpha, w, h, 2), w, h, 2);
+
+        for (let i = 0; i < w * h; i++) {
+          d[i * 4 + 3] = Math.round(d[i * 4 + 3] * soft[i]);
+        }
+        oCtx.putImageData(imgData, 0, 0);
+        return outCanvas;
+      }
+
+      // Unified AI Clean BG Handler (Tier 1 MediaPipe AI -> Tier 2 Smart Offline Fallback!)
+      el.aiBgBtn.addEventListener('click', async () => {
+        if (!origCanvas || !editCanvas) return;
+        el.aiBgBtn.disabled = true;
+        el.bgStatus.textContent = 'Running local Portrait AI (~250KB)...';
+        try {
+          const cleaned = await runMediaPipeBgRemoval(origCanvas);
+          const eCtx = editCanvas.getContext('2d');
+          eCtx.clearRect(0, 0, editCanvas.width, editCanvas.height);
+          eCtx.drawImage(cleaned, 0, 0, editCanvas.width, editCanvas.height);
+          await persistEditedPhoto();
+          el.bgStatus.textContent = 'BG cleaned with Portrait AI ✨ (Use Eraser for fine touch-up)';
+        } catch (err) {
+          console.warn('AI CDN unavailable, running built-in Offline Smart Cutout:', err);
+          el.bgStatus.textContent = 'Running Offline Smart Cutout...';
+          await new Promise(r => setTimeout(r, 20));
+          const cleaned = runOfflineSmartBgRemoval(origCanvas);
+          const eCtx = editCanvas.getContext('2d');
+          eCtx.clearRect(0, 0, editCanvas.width, editCanvas.height);
+          eCtx.drawImage(cleaned, 0, 0, editCanvas.width, editCanvas.height);
+          await persistEditedPhoto();
+          el.bgStatus.textContent = 'BG cleaned (Offline Smart Cutout) ✨ — use 🧹 Erase BG to refine';
+        } finally {
+          el.aiBgBtn.disabled = false;
+        }
+      });
+
+      function updateSpecialActionUI() {
+        const cfg = C.getActiveConfig(state);
+        if (!cfg.specialAction) return;
+        el.actionPadTitle.textContent = state.ritualDone ? cfg.specialAction.doneTitle : cfg.specialAction.idleTitle;
+        el.actionPadSub.textContent = state.ritualDone ? cfg.specialAction.doneSub : cfg.specialAction.idleSub;
+        el.actionPadFill.style.width = state.ritualDone ? '100%' : `${Math.round(ritualProgress * 100)}%`;
+      }
+
+      function updateBottomModeUI() {
+        const cfg = C.getActiveConfig(state);
+        const hasSpecial = Boolean(cfg.specialAction);
+        el.specialModeRow.style.display = hasSpecial ? 'flex' : 'none';
+        const showRitual = hasSpecial && state.useSpecialAction;
+        el.stampEquation.style.display = showRitual ? 'none' : 'grid';
+        el.singleActionBox.classList.toggle('active', showRitual);
+        el.interactionHint.style.display = showRitual ? 'none' : 'block';
+        el.modeStampBtn.classList.toggle('btn-primary', !showRitual);
+        el.modeActionBtn.classList.toggle('btn-primary', showRitual);
+        updateSpecialActionUI();
+      }
+
+      function switchTemplate(id, updateHash = true) {
+        if (!C.TEMPLATES[id]) id = 'love';
+        state.templateId = id;
+        const cfg = C.getActiveConfig(state);
+        el.tabs.forEach(btn => btn.classList.toggle('active', btn.dataset.template === id));
+        C.applyThemeCSS(cfg);
+
+        const txt = state.texts[id];
+        el.cardTitle.textContent = txt.title;
+        el.cardSubtitle.textContent = txt.subtitle;
+        el.cardDate.textContent = txt.date;
+        el.titleInput.value = txt.title;
+        el.subtitleInput.value = txt.subtitle;
+        el.dateInput.value = txt.date;
+
+        el.milestoneBadge.classList.toggle('hidden', !cfg.showMilestone);
+        el.milestoneInputWrap.style.display = cfg.showMilestone ? 'flex' : 'none';
+        el.milestoneBadge.textContent = txt.milestone;
+        el.milestoneInput.value = txt.milestone;
+
+        el.labelBox1.textContent = cfg.labels[0];
+        el.labelBox2.textContent = cfg.labels[1];
+        el.labelBox3.textContent = cfg.labels[2];
+        el.customPanel.classList.toggle('visible', id === 'custom');
+
+        if (!cfg.specialAction) state.useSpecialAction = false;
+        updateBottomModeUI();
+        renderStampCanvases();
+        C.saveState(state);
+
+        if (updateHash && window.location.hash !== `#${id}`) {
+          history.replaceState(null, '', `#${id}`);
+        }
+      }
+
+      el.tabs.forEach(btn => btn.addEventListener('click', () => switchTemplate(btn.dataset.template, true)));
+      window.addEventListener('hashchange', () => {
+        const h = window.location.hash.replace('#', '').toLowerCase();
+        if (C.TEMPLATES[h] && h !== state.templateId) switchTemplate(h, false);
+      });
+
+      el.copyLinkBtn.addEventListener('click', async () => {
+        const url = `${window.location.origin}${window.location.pathname}#${state.templateId}`;
+        try {
+          await navigator.clipboard.writeText(url);
+          el.copyLinkBtn.textContent = '✅ Link Copied!';
+          setTimeout(() => { el.copyLinkBtn.textContent = '🔗 Copy Template Link'; }, 1800);
+        } catch (_) {
+          el.exportStatus.textContent = `Share URL: #${state.templateId}`;
+        }
+      });
+
+      function bindTextSync(cardNode, inputNode, key) {
+        inputNode.addEventListener('input', () => {
+          state.texts[state.templateId][key] = inputNode.value;
+          cardNode.textContent = inputNode.value;
+          C.saveState(state);
+        });
+        cardNode.addEventListener('input', () => {
+          state.texts[state.templateId][key] = cardNode.textContent;
+          inputNode.value = cardNode.textContent;
+          C.saveState(state);
+        });
+      }
+      bindTextSync(el.cardTitle, el.titleInput, 'title');
+      bindTextSync(el.cardSubtitle, el.subtitleInput, 'subtitle');
+      bindTextSync(el.cardDate, el.dateInput, 'date');
+      bindTextSync(el.milestoneBadge, el.milestoneInput, 'milestone');
+
+      el.showDateToggle.checked = state.showDate;
+      el.cardDate.classList.toggle('hidden', !state.showDate);
+      el.showDateToggle.addEventListener('change', e => {
+        state.showDate = e.target.checked;
+        el.cardDate.classList.toggle('hidden', !state.showDate);
+        C.saveState(state);
+      });
+
+      el.showBottomToggle.checked = state.showBottom;
+      el.bottomSection.classList.toggle('hidden', !state.showBottom);
+      el.showBottomToggle.addEventListener('change', e => {
+        state.showBottom = e.target.checked;
+        el.bottomSection.classList.toggle('hidden', !state.showBottom);
+        C.saveState(state);
+      });
+
+      el.modeStampBtn.addEventListener('click', () => { state.useSpecialAction = false; C.saveState(state); updateBottomModeUI(); });
+      el.modeActionBtn.addEventListener('click', () => { state.useSpecialAction = true; C.saveState(state); updateBottomModeUI(); });
+
+      el.resetStampsBtn.addEventListener('click', () => {
+        state.stamps = { b1: 0, b2: 0, b3L: 0, b3R: 0 };
+        state.ritualDone = false;
+        celebrated = false;
+        ritualProgress = 0;
+        C.saveState(state);
+        renderStampCanvases();
+        updateSpecialActionUI();
+      });
+
+      // Custom Studio bindings
+      el.customColor1.value = state.custom.accent;
+      el.customColor2.value = state.custom.accent2;
+      el.customFrameSelect.value = state.custom.frame;
+      el.customWaveSelect.value = state.custom.wave;
+      el.customLabel1.value = state.custom.label1;
+      el.customLabel2.value = state.custom.label2;
+
+      el.swatchRow.querySelectorAll('.swatch').forEach(sw => {
+        sw.addEventListener('click', () => {
+          el.swatchRow.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+          sw.classList.add('active');
+          state.custom.accent = sw.dataset.c1;
+          state.custom.accent2 = sw.dataset.c2;
+          el.customColor1.value = sw.dataset.c1;
+          el.customColor2.value = sw.dataset.c2;
+          C.applyThemeCSS(C.getActiveConfig(state));
+          renderStampCanvases();
+          C.saveState(state);
+        });
+      });
+      el.customColor1.addEventListener('input', e => { state.custom.accent = e.target.value; C.applyThemeCSS(C.getActiveConfig(state)); renderStampCanvases(); C.saveState(state); });
+      el.customColor2.addEventListener('input', e => { state.custom.accent2 = e.target.value; C.applyThemeCSS(C.getActiveConfig(state)); renderStampCanvases(); C.saveState(state); });
+      el.customFrameSelect.addEventListener('change', e => { state.custom.frame = e.target.value; C.saveState(state); });
+      el.customWaveSelect.addEventListener('change', e => { state.custom.wave = e.target.value; C.saveState(state); });
+      el.customLabel1.addEventListener('input', e => { state.custom.label1 = e.target.value; el.labelBox1.textContent = e.target.value || 'Stamp 1'; C.saveState(state); });
+      el.customLabel2.addEventListener('input', e => { state.custom.label2 = e.target.value; el.labelBox2.textContent = e.target.value || 'Stamp 2'; C.saveState(state); });
+
+      el.downloadP1Btn.addEventListener('click', async () => {
+        el.downloadP1Btn.disabled = true;
+        el.exportStatus.textContent = 'Exporting Page 1 PNG (1080×1920)...';
+        try {
+          await photoReady;
+          const fname = await C.downloadPagePNG(1, state, photoImg);
+          el.exportStatus.textContent = `Saved ${fname}`;
+        } finally {
+          el.downloadP1Btn.disabled = false;
+        }
+      });
+
+      // Hydrate sliders & previously uploaded photo from IndexedDB
+      el.zoomSlider.value = String(state.photoZoom);
+      el.zoomVal.textContent = `${state.photoZoom.toFixed(1)}x`;
+      el.featherSlider.value = String(state.feather);
+      el.featherVal.textContent = `${state.feather}px`;
+      el.innerRimToggle.checked = state.innerRim;
+
+      photoReady = (async () => {
+        try {
+          const curImg = await C.loadPhotoImage('current');
+          const origImg = await C.loadPhotoImage('original');
+          if (curImg) {
+            initPhotoCanvases(curImg, origImg || curImg);
+            el.bgStatus.textContent = '✓ Saved photo restored';
+          }
+        } catch (err) {
+          console.warn('Photo restore warning:', err);
+        }
+      })();
+
+      window.addEventListener('resize', renderStampCanvases);
+      const hashId = window.location.hash.replace('#', '').toLowerCase();
+      switchTemplate(C.TEMPLATES[hashId] ? hashId : state.templateId, false);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
