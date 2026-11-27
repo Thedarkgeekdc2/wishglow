@@ -79,8 +79,8 @@
             <input type="text" id="closingHeadingInput" class="text-input" />
           </div>
           <div class="field-wrap">
-            <label for="closingMsgInput">Closing Message</label>
-            <input type="text" id="closingMsgInput" class="text-input" />
+            <label for="closingMsgInput">Closing Message (<span id="closingMsgCount">0</span>/250)</label>
+            <textarea id="closingMsgInput" class="textarea-input" maxlength="250" style="min-height:84px;"></textarea>
           </div>
           <div class="btn-row" style="align-items:center;">
             <button id="changePhotoP3Btn" class="btn" style="padding:7px 11px;font-size:0.74rem;">📷 Upload / Change Photo</button>
@@ -185,6 +185,7 @@
         closingNamesInput: document.getElementById('closingNamesInput'),
         closingHeadingInput: document.getElementById('closingHeadingInput'),
         closingMsgInput: document.getElementById('closingMsgInput'),
+        closingMsgCount: document.getElementById('closingMsgCount'),
         resetClosingBtn: document.getElementById('resetClosingBtn'),
         changePhotoP3Btn: document.getElementById('changePhotoP3Btn'),
         photoInputP3: document.getElementById('photoInputP3'),
@@ -225,7 +226,8 @@
         const txt = state.texts[state.templateId];
         el.closingBadgeInput.value = cl.badge;
         el.closingHeadingInput.value = cl.heading;
-        el.closingMsgInput.value = cl.message;
+        el.closingMsgInput.value = (cl.message || '').slice(0, 250);
+        el.closingMsgCount.textContent = String(el.closingMsgInput.value.length);
         el.closingNamesInput.value = txt.subtitle;
         el.musicToggle.checked = state.musicEnabled;
         el.ttsStoryToggle.checked = state.ttsInStory;
@@ -241,7 +243,7 @@
 
       el.closingBadgeInput.addEventListener('input', () => { state.closings[state.templateId].badge = el.closingBadgeInput.value; C.saveState(state); });
       el.closingHeadingInput.addEventListener('input', () => { state.closings[state.templateId].heading = el.closingHeadingInput.value; C.saveState(state); });
-      el.closingMsgInput.addEventListener('input', () => { state.closings[state.templateId].message = el.closingMsgInput.value; C.saveState(state); });
+      el.closingMsgInput.addEventListener('input', () => { const v = el.closingMsgInput.value.slice(0, 250); state.closings[state.templateId].message = v; el.closingMsgCount.textContent = String(v.length); C.saveState(state); });
       el.closingNamesInput.addEventListener('input', () => { state.texts[state.templateId].subtitle = el.closingNamesInput.value; C.saveState(state); });
 
       el.resetClosingBtn.addEventListener('click', () => {
@@ -299,8 +301,10 @@
           el.voiceTimer.textContent = 'REC 00:00';
           recInterval = setInterval(() => {
             recSec++;
-            el.voiceTimer.textContent = `REC 00:${String(recSec).padStart(2, '0')}`;
-            if (recSec >= 25 && mediaRecorder.state === 'recording') mediaRecorder.stop();
+            const mm = String(Math.floor(recSec / 60)).padStart(2, '0');
+            const ss = String(recSec % 60).padStart(2, '0');
+            el.voiceTimer.textContent = `REC ${mm}:${ss}`;
+            if (recSec >= 60 && mediaRecorder.state === 'recording') mediaRecorder.stop();
           }, 1000);
           mediaRecorder.start();
         } catch (err) {

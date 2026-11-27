@@ -1983,16 +1983,19 @@ window.NeonCore = (() => {
     if (msgT > 0.01) {
       ctx.save();
       ctx.globalAlpha = easeOutCubic(Math.min(1, msgT * 1.4));
-      ctx.font = `italic 500 ${Math.round(35 * s)}px "Playfair Display", Georgia, serif`;
+      const fullMsg = (cl.message || '').slice(0, 250);
+      const isLong = fullMsg.length > 130;
+      const fSize = isLong ? 27 : 35;
+      const lineH = isLong ? 40 : 54;
+      ctx.font = `italic 500 ${Math.round(fSize * s)}px "Playfair Display", Georgia, serif`;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      const fullMsg = cl.message || '';
       const visMsg = anim >= 0.98 ? fullMsg : fullMsg.slice(0, Math.ceil(fullMsg.length * msgT));
-      const msgLines = wrapParagraphs(ctx, visMsg, W - 210 * s);
-      msgLines.slice(0, 4).forEach(line => {
+      const msgLines = wrapParagraphs(ctx, visMsg, W - (isLong ? 150 : 210) * s);
+      msgLines.slice(0, 7).forEach(line => {
         ctx.fillText(line, W * 0.5, msgStartY);
-        msgStartY += 54 * s;
+        msgStartY += lineH * s;
       });
       ctx.restore();
     }
@@ -2460,7 +2463,7 @@ window.NeonCore = (() => {
     const tP1 = 3.0;
     const tTurn12 = 0.95;
     const letterStart = tP1 + tTurn12;
-    const tP2 = voiceDurSec ? Math.max(5.8, Math.min(26, voiceDurSec + 1.0)) : 6.0;
+    const tP2 = voiceDurSec ? Math.max(5.8, Math.min(61, voiceDurSec + 1.0)) : 6.0;
     const turn23Start = letterStart + tP2;
     const tTurn23 = 0.95;
     const p3Start = turn23Start + tTurn23;
