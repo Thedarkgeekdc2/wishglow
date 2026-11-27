@@ -2398,18 +2398,291 @@ window.NeonCore = (() => {
   }
 
   // =========================================================================
-  // 9. ANIMATED VIDEO EXPORTER (3D PAGE TURNS + ANIMATED PAGE 3 + REAL MIXED AUDIO)
+  // 9. ANIMATED MP4 VIDEO EXPORTER (WEBCODECS TRUE MP4 + MEDIARECORDER MP4 FALLBACK)
   // =========================================================================
-  async function exportStoryVideo(st, photoImg, voiceBlob, onProgress, liveCanvas) {
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  let cachedMp4MuxerMod = null;
+  async function loadMp4Muxer() {
+    if (cachedMp4MuxerMod) return cachedMp4MuxerMod;
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs',
+      'https://esm.sh/mp4-muxer@5.1.3'
+    ];
+    for (const url of urls) {
+      try {
+        const mod = await import(url);
+        if (mod && mod.Muxer && mod.ArrayBufferTarget) {
+          cachedMp4MuxerMod = mod;
+          return mod;
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
 
-    const W = 540, H = 960;
+  function renderStoryTimelineFrame(ctx, W, H, st, photoImg, elapsed, times, c1, c2, c3, ctx1, ctx2, ctx3, snapState) {
+    let stageLabel = 'Page 1 of 3 • Cover & Stamps';
+    if (elapsed < times.tP1) {
+      stageLabel = 'Page 1 of 3 • Cover & Stamps';
+      renderPage1(ctx, W, H, st, photoImg, elapsed, { watermark: true, excited: elapsed > 1.3 });
+    } else if (elapsed < times.letterStart) {
+      stageLabel = 'Turning to Page 2...';
+      if (!snapState.s12) {
+        snapState.s12 = true;
+        renderPage1(ctx1, W, H, st, photoImg, elapsed, { watermark: true, excited: true });
+        renderPage2(ctx2, W, H, st, photoImg, elapsed, { watermark: true, revealRatio: 0.04 });
+      }
+      const u = (elapsed - times.tP1) / times.tTurn12;
+      renderPageTurn(ctx, W, H, c1, c2, u);
+    } else if (elapsed < times.turn23Start) {
+      stageLabel = 'Page 2 of 3 • Watermark Letter';
+      const p2Elapsed = elapsed - times.letterStart;
+      const reveal = Math.min(1, p2Elapsed / Math.max(1.5, times.tP2 - 1.3));
+      renderPage2(ctx, W, H, st, photoImg, elapsed, { watermark: true, revealRatio: reveal });
+    } else if (elapsed < times.p3Start) {
+      stageLabel = 'Turning to Page 3...';
+      if (!snapState.s23) {
+        snapState.s23 = true;
+        renderPage2(ctx2, W, H, st, photoImg, elapsed, { watermark: true, revealRatio: 1 });
+        renderPage3(ctx3, W, H, st, photoImg, elapsed, { watermark: true, animProgress: 0.14 });
+      }
+      const u = (elapsed - times.turn23Start) / times.tTurn23;
+      renderPageTurn(ctx, W, H, c2, c3, u);
+    } else {
+      stageLabel = 'Page 3 of 3 • Closing & QR Footer';
+      const p3Elapsed = elapsed - times.p3Start;
+      const p3Anim = Math.min(1, 0.14 + (p3Elapsed / 2.6) * 0.86);
+      renderPage3(ctx, W, H, st, photoImg, elapsed, { watermark: true, animProgress: p3Anim });
+    }
+    return stageLabel;
+  }
+
+  function buildTimeline(voiceDurSec) {
+    const tP1 = 3.0;
+    const tTurn12 = 0.95;
+    const letterStart = tP1 + tTurn12;
+    const tP2 = voiceDurSec ? Math.max(5.8, Math.min(26, voiceDurSec + 1.0)) : 6.0;
+    const turn23Start = letterStart + tP2;
+    const tTurn23 = 0.95;
+    const p3Start = turn23Start + tTurn23;
+    const tP3 = 5.2;
+    const totalSec = p3Start + tP3;
+    return { tP1, tTurn12, letterStart, tP2, turn23Start, tTurn23, p3Start, tP3, totalSec };
+  }
+
+  // TIER 1: True Fast-Start H.264 + AAC .MP4 via WebCodecs + mp4-muxer (100% WhatsApp/iPhone/Android Ready!)
+  async function exportMp4ViaWebCodecs(st, photoImg, voiceBlob, onProgress, liveCanvas) {
+    if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+
+    const muxerMod = await loadMp4Muxer();
+    if (!muxerMod) return null;
+
+    // 576x1024 = exact 9:16 AND both multiples of 16 (prevents Android H.264 encoder green-bar bugs!)
+    const W = 576, H = 1024, fps = 30;
+    const vCodecs = ['avc1.42001f', 'avc1.4d001f', 'avc1.64001f', 'avc1.42E01E'];
+    let chosenVCodec = null;
+    for (const vc of vCodecs) {
+      try {
+        const sup = await VideoEncoder.isConfigSupported({
+          codec: vc,
+          width: W,
+          height: H,
+          bitrate: 2800000,
+          framerate: fps,
+          avc: { format: 'avc' }
+        });
+        if (sup && sup.supported) { chosenVCodec = vc; break; }
+      } catch (_) {}
+    }
+    if (!chosenVCodec) return null;
+
+    // Check AAC AudioEncoder support
+    const wantsAudio = Boolean(st.musicEnabled || voiceBlob);
+    let canEncodeAac = false;
+    let sampleRate = 44100;
+    if (wantsAudio && typeof AudioEncoder !== 'undefined' && typeof AudioData !== 'undefined') {
+      for (const sr of [44100, 48000]) {
+        try {
+          const aSup = await AudioEncoder.isConfigSupported({
+            codec: 'mp4a.40.2',
+            numberOfChannels: 2,
+            sampleRate: sr,
+            bitrate: 128000
+          });
+          if (aSup && aSup.supported) {
+            canEncodeAac = true;
+            sampleRate = sr;
+            break;
+          }
+        } catch (_) {}
+      }
+      // If user wants audio but browser lacks AAC AudioEncoder, fall back to Tier 2 (MediaRecorder MP4)
+      if (!canEncodeAac) return null;
+    }
+
+    // Decode voice blob first (if attached) to compute exact timeline duration
+    let voiceArrBuf = null;
+    let voiceDur = 0;
+    if (voiceBlob) {
+      try {
+        voiceArrBuf = await voiceBlob.arrayBuffer();
+        const probeCtx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, sampleRate, sampleRate);
+        const decoded = await probeCtx.decodeAudioData(voiceArrBuf.slice(0));
+        voiceDur = decoded.duration || 0;
+      } catch (e) {
+        console.warn('Voice probe warning:', e);
+        voiceArrBuf = null;
+      }
+    }
+
+    const times = buildTimeline(voiceDur);
+    const totalFrames = Math.ceil(times.totalSec * fps);
+
     const canvas = liveCanvas || document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // If no visible preview canvas was provided, mount hidden 1px canvas in DOM so Chrome/Android never drops frames
+    const c1 = document.createElement('canvas'); c1.width = W; c1.height = H;
+    const c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
+    const c3 = document.createElement('canvas'); c3.width = W; c3.height = H;
+    const ctx1 = c1.getContext('2d');
+    const ctx2 = c2.getContext('2d');
+    const ctx3 = c3.getContext('2d');
+
+    const target = new muxerMod.ArrayBufferTarget();
+    const muxer = new muxerMod.Muxer({
+      target,
+      video: { codec: 'avc', width: W, height: H },
+      audio: (wantsAudio && canEncodeAac) ? { codec: 'aac', numberOfChannels: 2, sampleRate } : undefined,
+      fastStart: 'in-memory',
+      firstTimestampBehavior: 'offset'
+    });
+
+    let fatalErr = null;
+    const videoEncoder = new VideoEncoder({
+      output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+      error: e => { fatalErr = e; }
+    });
+    videoEncoder.configure({
+      codec: chosenVCodec,
+      width: W,
+      height: H,
+      bitrate: 2800000,
+      framerate: fps,
+      avc: { format: 'avc' }
+    });
+
+    let audioEncoder = null;
+    if (wantsAudio && canEncodeAac) {
+      if (onProgress) onProgress(0.02, 'Mixing MP4 Audio (Melody + Voice)...');
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const totalSamples = Math.ceil(times.totalSec * sampleRate);
+      const offCtx = new OfflineCtx(2, totalSamples, sampleRate);
+
+      let voiceBuf = null;
+      if (voiceArrBuf) {
+        try { voiceBuf = await offCtx.decodeAudioData(voiceArrBuf.slice(0)); } catch (_) {}
+      }
+      if (st.musicEnabled) {
+        scheduleMelody(offCtx, offCtx.destination, st.templateId, times.totalSec, voiceBuf ? 0.36 : 1.0);
+      }
+      if (voiceBuf) {
+        const src = offCtx.createBufferSource();
+        src.buffer = voiceBuf;
+        const g = offCtx.createGain();
+        g.gain.value = 1.0;
+        src.connect(g);
+        g.connect(offCtx.destination);
+        src.start(times.letterStart + 0.15);
+      }
+
+      const renderedAudio = await offCtx.startRendering();
+
+      audioEncoder = new AudioEncoder({
+        output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+        error: e => { fatalErr = e; }
+      });
+      audioEncoder.configure({
+        codec: 'mp4a.40.2',
+        numberOfChannels: 2,
+        sampleRate,
+        bitrate: 128000
+      });
+
+      const left = renderedAudio.getChannelData(0);
+      const right = renderedAudio.numberOfChannels > 1 ? renderedAudio.getChannelData(1) : left;
+      const chunkFrames = 4096;
+      for (let off = 0; off < renderedAudio.length; off += chunkFrames) {
+        if (fatalErr) throw fatalErr;
+        const count = Math.min(chunkFrames, renderedAudio.length - off);
+        const planar = new Float32Array(count * 2);
+        planar.set(left.subarray(off, off + count), 0);
+        planar.set(right.subarray(off, off + count), count);
+        const aData = new AudioData({
+          format: 'f32-planar',
+          sampleRate,
+          numberOfFrames: count,
+          numberOfChannels: 2,
+          timestamp: Math.round((off / sampleRate) * 1000000),
+          data: planar
+        });
+        audioEncoder.encode(aData);
+        aData.close();
+      }
+    }
+
+    // Deterministic 30fps video encoding — ZERO dropped frames, Page 3 100% guaranteed!
+    const snapState = { s12: false, s23: false };
+    const frameDurUs = Math.round(1000000 / fps);
+
+    for (let fIdx = 0; fIdx < totalFrames; fIdx++) {
+      if (fatalErr) throw fatalErr;
+      const elapsed = fIdx / fps;
+      const stageLabel = renderStoryTimelineFrame(
+        ctx, W, H, st, photoImg, elapsed, times, c1, c2, c3, ctx1, ctx2, ctx3, snapState
+      );
+
+      const vFrame = new VideoFrame(canvas, {
+        timestamp: Math.round(elapsed * 1000000),
+        duration: frameDurUs
+      });
+      videoEncoder.encode(vFrame, { keyFrame: fIdx % (fps * 2) === 0 });
+      vFrame.close();
+
+      while (videoEncoder.encodeQueueSize > 8) {
+        await new Promise(r => setTimeout(r, 8));
+      }
+
+      if (fIdx % 2 === 0) {
+        if (onProgress) onProgress(0.05 + 0.90 * (fIdx / totalFrames), `${stageLabel} (MP4)`);
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+
+    if (onProgress) onProgress(0.97, 'Finalizing MP4 file...');
+    await videoEncoder.flush();
+    videoEncoder.close();
+    if (audioEncoder) {
+      await audioEncoder.flush();
+      audioEncoder.close();
+    }
+    if (fatalErr) throw fatalErr;
+
+    muxer.finalize();
+    const blob = new Blob([target.buffer], { type: 'video/mp4' });
+    triggerDownload(blob, `keepsake-${st.templateId}-story.mp4`);
+    if (onProgress) onProgress(1, 'MP4 Ready ✓');
+    return { blob, ext: 'mp4', engine: 'webcodecs' };
+  }
+
+  // TIER 2 (Native MP4 MediaRecorder) & TIER 3 (Legacy WebM Fallback only if browser has zero MP4 support)
+  async function exportViaMediaRecorder(st, photoImg, voiceBlob, onProgress, liveCanvas) {
+    const W = 576, H = 1024;
+    const canvas = liveCanvas || document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
     let tempMounted = false;
     if (!canvas.parentNode) {
       canvas.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;';
@@ -2424,13 +2697,11 @@ window.NeonCore = (() => {
     const ctx2 = c2.getContext('2d');
     const ctx3 = c3.getContext('2d');
 
-    // Setup Web Audio mixing graph (Built-in Music-Box Melody + User Voiceover + Continuous Keepalive!)
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     const audioCtx = new AudioCtx();
     if (audioCtx.state === 'suspended') await audioCtx.resume();
     const audioDest = audioCtx.createMediaStreamDestination();
 
-    // Ultra-quiet keepalive carrier ensures audio track NEVER starves the muxer & truncates Page 3!
     const keepaliveOsc = audioCtx.createOscillator();
     const keepaliveGain = audioCtx.createGain();
     keepaliveOsc.frequency.value = 440;
@@ -2449,25 +2720,14 @@ window.NeonCore = (() => {
       }
     }
 
-    // Timing schedule (seconds) — generous 5.2s for Page 3 entrance animation + readable QR!
-    const tP1 = 3.0;
-    const tTurn12 = 0.95;
-    const letterStart = tP1 + tTurn12;
-    const tP2 = voiceBuffer ? Math.max(5.8, Math.min(26, voiceBuffer.duration + 1.0)) : 6.0;
-    const turn23Start = letterStart + tP2;
-    const tTurn23 = 0.95;
-    const p3Start = turn23Start + tTurn23;
-    const tP3 = 5.2;
-    const totalSec = p3Start + tP3;
-    const tailSec = 0.55; // Extra flush frames at end so MediaRecorder NEVER truncates Page 3!
+    const times = buildTimeline(voiceBuffer ? voiceBuffer.duration : 0);
+    const tailSec = 0.55;
 
-    // Schedule music-box melody
     let stopMelody = null;
     if (st.musicEnabled) {
-      stopMelody = scheduleMelody(audioCtx, audioDest, st.templateId, totalSec + tailSec, voiceBuffer ? 0.36 : 1.0);
+      stopMelody = scheduleMelody(audioCtx, audioDest, st.templateId, times.totalSec + tailSec, voiceBuffer ? 0.36 : 1.0);
     }
 
-    // Schedule user's recorded/uploaded voice starting cleanly as Page 2 opens
     let voiceSrc = null;
     if (voiceBuffer) {
       voiceSrc = audioCtx.createBufferSource();
@@ -2476,23 +2736,25 @@ window.NeonCore = (() => {
       vGain.gain.value = 1.0;
       voiceSrc.connect(vGain);
       vGain.connect(audioDest);
-      voiceSrc.start(audioCtx.currentTime + letterStart + 0.15);
+      voiceSrc.start(audioCtx.currentTime + times.letterStart + 0.15);
     }
 
-    // Paint frame 0 before starting captureStream
     renderPage1(ctx, W, H, st, photoImg, 0, { watermark: true, excited: false });
 
     const videoStream = canvas.captureStream(30);
     const mixedTracks = [...videoStream.getVideoTracks(), ...audioDest.stream.getAudioTracks()];
     const combinedStream = new MediaStream(mixedTracks);
 
-    // Prefer battle-tested VP8/VP9 WebM first (avoids Chrome experimental MP4 WebAudio freeze bug), MP4 fallback for Safari
+    // Strictly prioritize MP4 codecs first!
     const mimeCandidates = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4;codecs=avc1.4d001f,mp4a.40.2',
+      'video/mp4;codecs=avc1,mp4a.40.2',
+      'video/mp4;codecs=h264,aac',
+      'video/mp4',
       'video/webm;codecs=vp8,opus',
       'video/webm;codecs=vp9,opus',
-      'video/webm',
-      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-      'video/mp4'
+      'video/webm'
     ];
     let mimeType = '';
     for (const m of mimeCandidates) {
@@ -2503,7 +2765,7 @@ window.NeonCore = (() => {
     }
 
     const chunks = [];
-    const recorder = new MediaRecorder(combinedStream, mimeType ? { mimeType, videoBitsPerSecond: 3200000 } : undefined);
+    const recorder = new MediaRecorder(combinedStream, mimeType ? { mimeType, videoBitsPerSecond: 3000000 } : undefined);
     recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
 
     const donePromise = new Promise((resolve, reject) => {
@@ -2513,10 +2775,11 @@ window.NeonCore = (() => {
         try { keepaliveOsc.stop(); } catch (_) {}
         audioCtx.close().catch(() => {});
         if (tempMounted && canvas.parentNode) canvas.parentNode.removeChild(canvas);
-        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
-        const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+        const isMp4 = mimeType.includes('mp4');
+        const ext = isMp4 ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: mimeType || (isMp4 ? 'video/mp4' : 'video/webm') });
         triggerDownload(blob, `keepsake-${st.templateId}-story.${ext}`);
-        resolve({ blob, ext });
+        resolve({ blob, ext, engine: 'mediarecorder' });
       };
       recorder.onerror = err => {
         if (tempMounted && canvas.parentNode) canvas.parentNode.removeChild(canvas);
@@ -2526,56 +2789,22 @@ window.NeonCore = (() => {
 
     recorder.start(200);
 
-    // Pre-cache snapshots right before each 3D page turn so transitions stay 30fps smooth on mobile
-    let snap12Ready = false;
-    let snap23Ready = false;
+    const snapState = { s12: false, s23: false };
     let elapsed = 0;
     let lastNow = performance.now();
 
     await new Promise(resolve => {
       function frameLoop(now) {
-        // Clamp per-frame delta to <= 50ms so even if device lags briefly, Page 3 is NEVER skipped!
         const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
         lastNow = now;
         elapsed += dt;
 
-        let stageLabel = 'Page 1 • Cover Card';
-        if (elapsed < tP1) {
-          stageLabel = 'Page 1 of 3 • Cover & Stamps';
-          renderPage1(ctx, W, H, st, photoImg, elapsed, { watermark: true, excited: elapsed > 1.3 });
-        } else if (elapsed < letterStart) {
-          stageLabel = 'Turning to Page 2...';
-          if (!snap12Ready) {
-            snap12Ready = true;
-            renderPage1(ctx1, W, H, st, photoImg, elapsed, { watermark: true, excited: true });
-            renderPage2(ctx2, W, H, st, photoImg, elapsed, { watermark: true, revealRatio: 0.04 });
-          }
-          const u = (elapsed - tP1) / tTurn12;
-          renderPageTurn(ctx, W, H, c1, c2, u);
-        } else if (elapsed < turn23Start) {
-          stageLabel = 'Page 2 of 3 • Watermark Letter';
-          const p2Elapsed = elapsed - letterStart;
-          const reveal = Math.min(1, p2Elapsed / Math.max(1.5, tP2 - 1.3));
-          renderPage2(ctx, W, H, st, photoImg, elapsed, { watermark: true, revealRatio: reveal });
-        } else if (elapsed < p3Start) {
-          stageLabel = 'Turning to Page 3...';
-          if (!snap23Ready) {
-            snap23Ready = true;
-            renderPage2(ctx2, W, H, st, photoImg, elapsed, { watermark: true, revealRatio: 1 });
-            renderPage3(ctx3, W, H, st, photoImg, elapsed, { watermark: true, animProgress: 0.14 });
-          }
-          const u = (elapsed - turn23Start) / tTurn23;
-          renderPageTurn(ctx, W, H, c2, c3, u);
-        } else {
-          stageLabel = 'Page 3 of 3 • Closing & QR Footer';
-          const p3Elapsed = elapsed - p3Start;
-          const p3Anim = Math.min(1, 0.14 + (p3Elapsed / 2.6) * 0.86);
-          renderPage3(ctx, W, H, st, photoImg, elapsed, { watermark: true, animProgress: p3Anim });
-        }
+        const stageLabel = renderStoryTimelineFrame(
+          ctx, W, H, st, photoImg, elapsed, times, c1, c2, c3, ctx1, ctx2, ctx3, snapState
+        );
+        if (onProgress) onProgress(Math.min(1, elapsed / times.totalSec), stageLabel);
 
-        if (onProgress) onProgress(Math.min(1, elapsed / totalSec), stageLabel);
-
-        if (elapsed < totalSec + tailSec) {
+        if (elapsed < times.totalSec + tailSec) {
           requestAnimationFrame(frameLoop);
         } else {
           resolve();
@@ -2584,11 +2813,25 @@ window.NeonCore = (() => {
       requestAnimationFrame(frameLoop);
     });
 
-    // Explicitly flush last buffered chunks before stopping recorder
     try { recorder.requestData(); } catch (_) {}
     await new Promise(r => setTimeout(r, 260));
     recorder.stop();
     return donePromise;
+  }
+
+  async function exportStoryVideo(st, photoImg, voiceBlob, onProgress, liveCanvas) {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    // Tier 1: True fast-start H.264/AAC .MP4 (offline audio mix + deterministic 30fps)
+    try {
+      const mp4Res = await exportMp4ViaWebCodecs(st, photoImg, voiceBlob, onProgress, liveCanvas);
+      if (mp4Res) return mp4Res;
+    } catch (err) {
+      console.warn('WebCodecs MP4 encoder fallback -> MediaRecorder MP4:', err);
+    }
+
+    // Tier 2/3: Native MediaRecorder MP4 (with WebM fallback only on very old browsers)
+    return exportViaMediaRecorder(st, photoImg, voiceBlob, onProgress, liveCanvas);
   }
 
   // =========================================================================

@@ -129,7 +129,7 @@
             <button id="dlAllPngBtn" class="btn">📦 All 3 PNGs</button>
           </div>
           <button id="dlGifBtn" class="btn btn-full">🎞️ Download Animated 3-Page GIF (3D Page Turn)</button>
-          <button id="dlVideoBtn" class="btn btn-primary btn-full">🎬 Download Animated Video (Page Turn + Music + Voice)</button>
+          <button id="dlVideoBtn" class="btn btn-primary btn-full">🎬 Download MP4 Video (Page Turn + Music + Voice)</button>
           <div class="progress-bar-wrap" id="progressWrap">
             <div class="progress-bar-fill" id="progressFill"></div>
           </div>
@@ -407,19 +407,19 @@
       el.dlVideoBtn.addEventListener('click', async () => {
         await photoReady;
         stopLiveStory();
-        setBusy(true, 'Recording 3-page video with 3D page turns & mixed audio...');
+        setBusy(true, 'Encoding 3-page MP4 video with 3D page turns & mixed audio...');
         el.storyModal.classList.add('open');
         el.replayStoryBtn.style.display = 'none';
         el.closeStoryBtn.disabled = true;
-        el.storyStatus.textContent = '🎬 Recording Live — Keep screen open until Page 3 finishes...';
+        el.storyStatus.textContent = '🎬 Creating MP4 Video — Keep screen open until Page 3 finishes...';
         try {
           const res = await C.exportStoryVideo(state, photoImg, voiceBlob, (p, stage) => {
             const pct = Math.round(p * 100);
             el.progressFill.style.width = `${pct}%`;
-            el.exportStatus.textContent = `Recording video (${pct}%) — ${stage || ''}`;
-            el.storyStatus.textContent = `🎬 Recording ${pct}% • ${stage || ''}`;
+            el.exportStatus.textContent = `Creating MP4 (${pct}%) — ${stage || ''}`;
+            el.storyStatus.textContent = `🎬 Creating MP4 ${pct}% • ${stage || ''}`;
           }, el.storyCanvas);
-          setBusy(false, `✓ Animated 3-Page Video (.${res.ext}) downloaded with audio!`);
+          setBusy(false, res.ext === 'mp4' ? '✓ True MP4 Video (.mp4) downloaded with audio!' : `✓ Video (.${res.ext}) downloaded (browser lacked native MP4 codec).`);
         } catch (err) {
           console.error(err);
           setBusy(false, 'Video export failed on this browser — try Chrome/Edge/Android.');
